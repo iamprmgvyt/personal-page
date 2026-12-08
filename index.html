@@ -36,6 +36,9 @@
             <i class="fa-solid fa-forward-step"></i>
         </button>
         <input id="music-volume" class="music-volume" type="range" min="0" max="1" step="0.05" value="0.45" aria-label="Volume">
+        <div class="music-progress" aria-hidden="true">
+            <div id="music-progress-fill" class="music-progress-fill"></div>
+        </div>
     </div>
     <audio id="bg-music" preload="metadata" loop></audio>
 
@@ -65,6 +68,11 @@
         </div>
 
         <h1 class="name">prmgvyt</h1>
+        <div class="profile-badges">
+            <span class="profile-badge"><i class="fa-solid fa-code"></i> Developer</span>
+            <span class="profile-badge"><i class="fa-solid fa-location-dot"></i> Vietnam</span>
+            <span class="profile-badge"><i class="fa-solid fa-sparkles"></i> prmgvyt</span>
+        </div>
         <p class="bio">Welcome to my personal page! Check it out! 👇</p>
 
         <div id="discord-presence" hidden></div>

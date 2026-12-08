@@ -75,7 +75,7 @@ document.addEventListener('DOMContentLoaded', function () {
 function createButton(buttonData, index) {
     const button = document.createElement('a');
     button.href = buttonData.url;
-    button.classList.add('link-button', 'stagger-item');
+    button.classList.add('link-button', 'hub-link', 'stagger-item');
     button.style.setProperty('--i', index);
 
     if (/^https?:\/\//i.test(buttonData.url)) {
@@ -83,6 +83,12 @@ function createButton(buttonData, index) {
         button.rel = 'noopener noreferrer';
     }
 
-    button.innerHTML = `<i class="${buttonData.icon}"></i> <span>${buttonData.name}</span>`;
+    button.innerHTML = `
+        <span class="hub-link-left">
+            <span class="hub-link-icon"><i class="${buttonData.icon}"></i></span>
+            <span>${buttonData.name}</span>
+        </span>
+        <i class="fa-solid fa-chevron-right hub-link-arrow"></i>
+    `;
     return button;
 }

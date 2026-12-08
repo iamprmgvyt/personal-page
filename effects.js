@@ -21,6 +21,7 @@
         initSpotlightAndTilt();
         initClickRipples();
         initPageTransitions();
+        initCursorGlow();
         const activeEvent = detectActiveEvent();
         applyEventTheme(activeEvent);
         initParticles(activeEvent);
@@ -707,6 +708,13 @@
         audio.volume = volumeEl ? parseFloat(volumeEl.value) : 0.45;
         loadTrack(0, false);
 
+        const progressFill = document.getElementById('music-progress-fill');
+        audio.addEventListener('timeupdate', () => {
+            if (!progressFill || !audio.duration) return;
+            const pct = Math.min(100, (audio.currentTime / audio.duration) * 100);
+            progressFill.style.width = `${pct.toFixed(1)}%`;
+        });
+
         audio.addEventListener('play', syncPlayState);
         audio.addEventListener('pause', syncPlayState);
 
@@ -752,5 +760,23 @@
                 audio.volume = parseFloat(volumeEl.value);
             });
         }
+    }
+
+    function initCursorGlow() {
+        if (window.matchMedia('(pointer: coarse)').matches || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            return;
+        }
+        const glow = document.createElement('div');
+        glow.className = 'cursor-glow';
+        document.body.appendChild(glow);
+
+        window.addEventListener('mousemove', (e) => {
+            glow.style.opacity = '1';
+            glow.style.left = `${e.clientX}px`;
+            glow.style.top = `${e.clientY}px`;
+        });
+        document.addEventListener('mouseleave', () => {
+            glow.style.opacity = '0';
+        });
     }
 })();
