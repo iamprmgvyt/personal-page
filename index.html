@@ -1,42 +1,82 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>prmgvyt✨</title>
-    <meta name="description" content="Personal page of prmgvyt. Find my links, profiles, and online presence all in one place.">
+    <title>prmgvyt ✨</title>
 
     <link rel="apple-touch-icon" sizes="180x180" href="favicons/apple-touch-icon.png">
     <link rel="icon" type="image/png" sizes="32x32" href="favicons/favicon-32x32.png">
     <link rel="icon" type="image/png" sizes="16x16" href="favicons/favicon-16x16.png">
     <link rel="manifest" href="favicons/site.webmanifest">
-    <link rel="mask-icon" href="favicons/safari-pinned-tab.svg" color="#5bbad5">
-    <meta name="msapplication-TileColor" content="#da532c">
-    <meta name="theme-color" content="#ffffff">
     <link rel="shortcut icon" href="favicons/favicon.ico">
 
     <link rel="stylesheet" href="style.css">
-
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 </head>
-
 <body>
-    <div class="profile-card">
-        <img src="avatar.png" alt="Profile Avatar" class="avatar">
-        <h1 class="name">prmgvyt 👋</h1>
-        <p class="bio">Welcome to my personal page! Check it out! 👇</p>
-
-        <div id="links-container" class="links-container">
-        </div>
-
-        <footer class="copyright">
-            <p>&copy; 2026 prmgvyt. All rights reserved.</p>
-        </footer>
+    <!-- guns.lol Click to Enter Screen -->
+    <div id="enter-screen" class="enter-screen" role="button" tabindex="0" aria-label="Click to enter">
+        <div class="enter-text">click to enter...</div>
     </div>
 
+    <!-- Floating Music Player Pill -->
+    <div id="music-pill" class="music-pill" aria-label="Background music player">
+        <button id="music-toggle" class="music-btn" type="button" aria-label="Play or pause music">
+            <i class="fa-solid fa-play"></i>
+        </button>
+        <div class="music-meta">
+            <div class="music-eq" aria-hidden="true">
+                <span></span><span></span><span></span>
+            </div>
+            <span id="music-title" class="music-title">05 (Không Phai)</span>
+        </div>
+        <button id="music-next" class="music-btn" type="button" title="Switch track" aria-label="Next track">
+            <i class="fa-solid fa-forward-step"></i>
+        </button>
+        <input id="music-volume" class="music-volume" type="range" min="0" max="1" step="0.05" value="0.45" aria-label="Volume">
+    </div>
+    <audio id="bg-music" preload="metadata" loop></audio>
+
+    <div class="bg-wrapper">
+        <div class="bg-orb bg-orb-1"></div>
+        <div class="bg-orb bg-orb-2"></div>
+    </div>
+    <video class="bg-video" autoplay muted loop playsinline>
+        <source src="bg-minecraft.mp4" type="video/mp4">
+    </video>
+    <div class="bg-overlay"></div>
+    <canvas id="bg-particles"></canvas>
+
+    <main class="profile-card">
+        <nav class="card-nav">
+            <span class="nav-pill" data-lanyard-status style="cursor: default;">
+                <span class="status-dot offline" style="display:inline-block;"></span>
+                <span class="lanyard-text">Discord</span>
+            </span>
+            <a href="https://discord.gg/CVT5e2Q5MZ" target="_blank" rel="noopener noreferrer" class="nav-pill nav-discord">
+                <i class="fa-brands fa-discord"></i> Discord
+            </a>
+        </nav>
+
+        <div class="block-icon-wrap">
+            <img src="avatar.png" alt="prmgvyt avatar" class="block-icon">
+        </div>
+
+        <h1 class="name">prmgvyt</h1>
+        <p class="bio">Welcome to my personal page! Check it out! 👇</p>
+
+        <div id="discord-presence" hidden></div>
+
+        <div id="links-container" class="links-container"></div>
+
+        <footer class="card-footer">
+            &copy; 2026 prmgvyt. All rights reserved.
+        </footer>
+    </main>
+
+    <script src="effects.js"></script>
     <script src="script.js"></script>
 </body>
-
 </html>

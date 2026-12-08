@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Story Login 🔐</title>
+
+    <link rel="icon" type="image/png" href="../../avatar.png">
+    <link rel="apple-touch-icon" href="../../avatar.png">
+
+    <link rel="stylesheet" href="../../style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
+<body>
+    <div class="bg-wrapper">
+        <div class="bg-orb bg-orb-1"></div>
+        <div class="bg-orb bg-orb-2"></div>
+    </div>
+    <video class="bg-video" autoplay muted loop playsinline>
+        <source src="../../bg-minecraft.mp4" type="video/mp4">
+    </video>
+    <div class="bg-overlay"></div>
+    <canvas id="bg-particles"></canvas>
+
+    <main class="profile-card">
+        <nav class="card-nav">
+            <a href="../index.html" class="nav-pill nav-back">
+                <i class="fa-solid fa-arrow-left"></i> Story
+            </a>
+            <a href="https://discord.gg/CVT5e2Q5MZ" target="_blank" rel="noopener noreferrer" class="nav-pill nav-discord">
+                <i class="fa-brands fa-discord"></i> Discord
+            </a>
+        </nav>
+
+        <div class="block-icon-wrap">
+            <img src="../../avatar.png" alt="prmgvyt avatar" class="block-icon">
+        </div>
+
+        <h1 class="name">Story Admin</h1>
+        <p class="bio">VN-only access. Nhập mật khẩu và Cloudflare API Key để tiếp tục.</p>
+
+        <form id="login-form" class="story-form">
+            <div class="form-group">
+                <label for="story-password"><i class="fa-solid fa-lock"></i> Password</label>
+                <input id="story-password" type="password" class="glass-input" placeholder="Nhập mật khẩu..." required autocomplete="current-password">
+            </div>
+
+            <div class="form-group">
+                <label for="cf-api-key"><i class="fa-solid fa-key"></i> Cloudflare API Key</label>
+                <input id="cf-api-key" type="password" class="glass-input" placeholder="Nhập CF API Key..." required autocomplete="off">
+            </div>
+
+            <div id="login-error" class="form-error" hidden></div>
+
+            <button id="login-submit" type="submit" class="action-btn" style="width: 100%;">
+                <i class="fa-solid fa-right-to-bracket"></i> Đăng nhập
+            </button>
+        </form>
+
+        <footer class="card-footer">
+            &copy; 2026 prmgvyt. All rights reserved.
+        </footer>
+    </main>
+
+    <script src="../../effects.js"></script>
+    <script src="login-script.js"></script>
+</body>
+</html>

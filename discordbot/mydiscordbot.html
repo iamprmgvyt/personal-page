@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Discord Bots 🤖</title>
+
+    <link rel="icon" type="image/png" href="../avatar.png">
+    <link rel="apple-touch-icon" href="../avatar.png">
+
+    <link rel="stylesheet" href="../style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
+<body>
+    <div class="bg-wrapper">
+        <div class="bg-orb bg-orb-1"></div>
+        <div class="bg-orb bg-orb-2"></div>
+    </div>
+    <video class="bg-video" autoplay muted loop playsinline>
+        <source src="../bg-minecraft.mp4" type="video/mp4">
+    </video>
+    <div class="bg-overlay"></div>
+    <canvas id="bg-particles"></canvas>
+
+    <main class="profile-card">
+        <nav class="card-nav">
+            <a href="../index.html" class="nav-pill nav-back">
+                <i class="fa-solid fa-arrow-left"></i> Hub
+            </a>
+            <a href="https://discord.gg/CVT5e2Q5MZ" target="_blank" rel="noopener noreferrer" class="nav-pill nav-discord">
+                <i class="fa-brands fa-discord"></i> Discord
+            </a>
+        </nav>
+
+        <div class="block-icon-wrap">
+            <img src="../avatar.png" alt="prmgvyt avatar" class="block-icon">
+        </div>
+
+        <h1 class="name">My Discord Bots</h1>
+        <p class="bio">Here are some Discord bots I've built for your servers.</p>
+
+        <div id="bots-container" class="cards-stack"></div>
+
+        <footer class="card-footer">
+            &copy; 2026 prmgvyt. All rights reserved.
+        </footer>
+    </main>
+
+    <script src="../effects.js"></script>
+    <script src="mydiscordbot-script.js"></script>
+</body>
+</html>

@@ -1,0 +1,31 @@
+{
+    "bots": [
+        {
+            "name": "AI Code Fixer",
+            "description": "A smart Discord bot that helps you debug and fix your error codes.",
+            "prefix": "/",
+            "status": "Online",
+            "link": "https://discord.com/oauth2/authorize?client_id=1406540483135668274&permissions=3072&integration_type=0&scope=bot+applications.commands",
+            "image": "images/AICodeFixer",
+            "website": "https://prmgvyt.io.vn"
+        },
+        {
+            "name": "ModiCore",
+            "description": "An automod bot that protects your Discord servers 24/7.",
+            "prefix": "/",
+            "status": "Online",
+            "link": "https://discord.com/oauth2/authorize?client_id=1398776861202583752&permissions=1116959932470&integration_type=0&scope=bot+applications.commands",
+            "image": "images/ModiCore",
+            "website": "https://modicore.vercel.app/"
+        },
+        {
+            "name": "All In One",
+            "description": "An All-In-One utility & moderation bot with 50+ commands.",
+            "prefix": "!",
+            "status": "Online",
+            "link": "https://discord.com/oauth2/authorize?client_id=1373687706894204948&scope=bot&permissions=1116959940662",
+            "image": "images/aio",
+            "website": "https://prmgvyt.io.vn"
+        }
+    ]
+}

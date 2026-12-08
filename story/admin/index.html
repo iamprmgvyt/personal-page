@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Story Admin Upload 🎮</title>
+
+    <link rel="icon" type="image/png" href="../../avatar.png">
+    <link rel="apple-touch-icon" href="../../avatar.png">
+
+    <link rel="stylesheet" href="../../style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
+<body class="wide-card">
+    <div class="bg-wrapper">
+        <div class="bg-orb bg-orb-1"></div>
+        <div class="bg-orb bg-orb-2"></div>
+    </div>
+    <video class="bg-video" autoplay muted loop playsinline>
+        <source src="../../bg-minecraft.mp4" type="video/mp4">
+    </video>
+    <div class="bg-overlay"></div>
+    <canvas id="bg-particles"></canvas>
+
+    <main class="profile-card">
+        <nav class="card-nav">
+            <a href="../index.html" class="nav-pill nav-back">
+                <i class="fa-solid fa-arrow-left"></i> Story
+            </a>
+            <button id="logout-btn" type="button" class="nav-pill nav-discord">
+                <i class="fa-solid fa-right-from-bracket"></i> Logout
+            </button>
+        </nav>
+
+        <div class="block-icon-wrap">
+            <img src="../../avatar.png" alt="prmgvyt avatar" class="block-icon">
+        </div>
+
+        <h1 class="name">Đăng Gaming Story</h1>
+        <p class="bio">Upload ảnh chơi game mới lên trang /story.</p>
+
+        <form id="upload-form" class="story-form">
+            <label for="story-image" class="upload-dropzone" id="upload-dropzone">
+                <i class="fa-solid fa-cloud-arrow-up"></i>
+                <span id="dropzone-label">Chọn hoặc kéo thả ảnh chơi game vào đây</span>
+                <img id="image-preview" class="upload-preview" hidden alt="Preview">
+                <input id="story-image" type="file" accept="image/*" hidden required>
+            </label>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="story-title"><i class="fa-solid fa-heading"></i> Tiêu đề</label>
+                    <input id="story-title" type="text" class="glass-input" placeholder="VD: Clutch 1v5 cực gắt" maxlength="100" required>
+                </div>
+                <div class="form-group">
+                    <label for="story-game"><i class="fa-solid fa-gamepad"></i> Tên Game</label>
+                    <input id="story-game" type="text" class="glass-input" placeholder="VD: Valorant / Minecraft" maxlength="60">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="story-caption"><i class="fa-solid fa-comment-dots"></i> Mô tả</label>
+                <textarea id="story-caption" class="glass-input" rows="2" placeholder="Kể thêm về khoảnh khắc này..." maxlength="500"></textarea>
+            </div>
+
+            <div id="upload-error" class="form-error" hidden></div>
+
+            <button id="upload-submit" type="submit" class="action-btn" style="width: 100%;">
+                <i class="fa-solid fa-upload"></i> Đăng Story
+            </button>
+        </form>
+
+        <div class="admin-divider"></div>
+        <h3 class="bot-title" style="text-align: left; margin-bottom: 12px;">Danh sách Story đã đăng</h3>
+        <div id="admin-story-list" class="cards-stack"></div>
+
+        <footer class="card-footer">
+            &copy; 2026 prmgvyt. All rights reserved.
+        </footer>
+    </main>
+
+    <script src="../../effects.js"></script>
+    <script src="admin-script.js"></script>
+</body>
+</html>

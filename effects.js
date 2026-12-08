@@ -1,0 +1,756 @@
+/**
+ * Shared visual effects, automatic seasonal themes, interactive JS animations,
+ * and Lanyard Discord presence for the prmgvyt ecosystem.
+ */
+
+(function () {
+    const DISCORD_USER_ID = '1262304052361035857';
+
+    // Lunar New Year (Mùng 1 Tết) dates lookup for automatic Tết theme
+    const LUNAR_NEW_YEAR_DATES = [
+        '2025-01-29',
+        '2026-02-17',
+        '2027-02-06',
+        '2028-01-26',
+        '2029-02-13',
+        '2030-02-03'
+    ];
+
+    document.addEventListener('DOMContentLoaded', () => {
+        initVideoFallback();
+        initSpotlightAndTilt();
+        initClickRipples();
+        initPageTransitions();
+        const activeEvent = detectActiveEvent();
+        applyEventTheme(activeEvent);
+        initParticles(activeEvent);
+        initLanyard();
+        initMusicAndEntry();
+    });
+
+    /* ===================================================== */
+    /* 1. Automatic Seasonal & Event Theme Engine            */
+    /* ===================================================== */
+
+    function detectActiveEvent(now = new Date()) {
+        const year = now.getFullYear();
+        const month = now.getMonth() + 1;
+        const day = now.getDate();
+
+        for (const dateStr of LUNAR_NEW_YEAR_DATES) {
+            const [y, m, d] = dateStr.split('-').map(Number);
+            if (Math.abs(y - year) <= 1) {
+                const tetDate = new Date(y, m - 1, d);
+                const today = new Date(year, month - 1, day);
+                const diffDays = Math.round((today - tetDate) / (1000 * 60 * 60 * 24));
+                if (diffDays >= -8 && diffDays <= 7) {
+                    return 'tet';
+                }
+            }
+        }
+
+        if (month === 12 && day >= 1 && day <= 28) return 'christmas';
+        if ((month === 12 && day >= 29) || (month === 1 && day <= 5)) return 'newyear';
+        if (month === 2 && day >= 12 && day <= 15) return 'valentine';
+        if ((month === 10 && day >= 25) || (month === 11 && day <= 1)) return 'halloween';
+
+        return 'default';
+    }
+
+    function applyEventTheme(eventKey) {
+        if (eventKey === 'default') return;
+
+        document.body.classList.add(`theme-${eventKey}`);
+        const card = document.querySelector('.profile-card');
+        const iconWrap = document.querySelector('.block-icon-wrap');
+        const footer = document.querySelector('.card-footer');
+
+        if (card && (eventKey === 'christmas' || eventKey === 'tet' || eventKey === 'newyear')) {
+            const lights = document.createElement('div');
+            lights.className = 'event-lights';
+            lights.setAttribute('aria-hidden', 'true');
+            for (let i = 0; i < 14; i++) {
+                const bulb = document.createElement('span');
+                bulb.className = 'event-bulb';
+                lights.appendChild(bulb);
+            }
+            card.prepend(lights);
+        }
+
+        if (iconWrap) {
+            if (eventKey === 'christmas') iconWrap.insertAdjacentHTML('beforeend', getSantaHatSvg());
+            else if (eventKey === 'tet') iconWrap.insertAdjacentHTML('beforeend', getTetLanternSvg());
+            else if (eventKey === 'halloween') iconWrap.insertAdjacentHTML('beforeend', getWitchHatSvg());
+            else if (eventKey === 'newyear') iconWrap.insertAdjacentHTML('beforeend', getNewYearCrownSvg());
+            else if (eventKey === 'valentine') iconWrap.insertAdjacentHTML('beforeend', getValentineHeartSvg());
+        }
+
+        if (footer) {
+            const labels = {
+                christmas: '🎄 Merry Christmas',
+                tet: '🧧 Chúc Mừng Năm Mới',
+                newyear: '🎆 Happy New Year',
+                halloween: '🎃 Happy Halloween',
+                valentine: '💖 Happy Valentine\'s'
+            };
+            if (labels[eventKey]) {
+                const tag = document.createElement('div');
+                tag.className = 'event-tag';
+                tag.textContent = labels[eventKey];
+                footer.appendChild(document.createElement('br'));
+                footer.appendChild(tag);
+            }
+        }
+    }
+
+    function getSantaHatSvg() {
+        return `
+        <svg class="event-hat" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+            <path d="M12 44 C14 20, 32 8, 50 18 C44 26, 44 36, 46 44 Z" fill="#E53935" stroke="#B71C1C" stroke-width="2"/>
+            <path d="M46 16 C53 18, 56 26, 54 31" stroke="#E53935" stroke-width="6" stroke-linecap="round"/>
+            <circle cx="54" cy="32" r="6" fill="#FFFFFF" stroke="#E0E0E0" stroke-width="1.5"/>
+            <rect x="8" y="40" width="42" height="11" rx="5.5" fill="#FFFFFF" stroke="#E0E0E0" stroke-width="1.5"/>
+        </svg>`;
+    }
+
+    function getTetLanternSvg() {
+        return `
+        <svg class="event-charm" viewBox="0 0 40 56" fill="none" aria-hidden="true">
+            <line x1="20" y1="0" x2="20" y2="10" stroke="#FFD54F" stroke-width="2"/>
+            <rect x="14" y="9" width="12" height="4" rx="2" fill="#FFD54F"/>
+            <ellipse cx="20" cy="24" rx="13" ry="13" fill="#D32F2F" stroke="#FFD54F" stroke-width="1.8"/>
+            <ellipse cx="20" cy="24" rx="6" ry="13" fill="none" stroke="#FFCA28" stroke-width="1.2" opacity="0.8"/>
+            <rect x="14" y="36" width="12" height="4" rx="2" fill="#FFD54F"/>
+            <line x1="17" y1="40" x2="16" y2="52" stroke="#FFD54F" stroke-width="1.6" stroke-linecap="round"/>
+            <line x1="20" y1="40" x2="20" y2="54" stroke="#FF5252" stroke-width="1.8" stroke-linecap="round"/>
+            <line x1="23" y1="40" x2="24" y2="52" stroke="#FFD54F" stroke-width="1.6" stroke-linecap="round"/>
+        </svg>`;
+    }
+
+    function getWitchHatSvg() {
+        return `
+        <svg class="event-hat" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+            <path d="M16 44 L30 10 L46 44 Z" fill="#2D1B4E" stroke="#7E57C2" stroke-width="2"/>
+            <rect x="21" y="35" width="20" height="5" rx="2" fill="#FF7043"/>
+            <ellipse cx="31" cy="45" rx="23" ry="6" fill="#23143D" stroke="#7E57C2" stroke-width="2"/>
+        </svg>`;
+    }
+
+    function getNewYearCrownSvg() {
+        return `
+        <svg class="event-hat" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+            <path d="M12 46 L16 20 L26 32 L32 14 L38 32 L48 20 L52 46 Z" fill="#FFD54F" stroke="#FFA000" stroke-width="2" stroke-linejoin="round"/>
+            <circle cx="32" cy="12" r="3" fill="#FFF59D"/>
+            <circle cx="15" cy="18" r="2.5" fill="#FFF59D"/>
+            <circle cx="49" cy="18" r="2.5" fill="#FFF59D"/>
+        </svg>`;
+    }
+
+    function getValentineHeartSvg() {
+        return `
+        <svg class="event-charm" viewBox="0 0 40 44" fill="none" aria-hidden="true">
+            <path d="M20 38 C20 38 5 27 5 16 C5 10 10 6 15 6 C18 6 20 8.5 20 8.5 C20 8.5 22 6 25 6 C30 6 35 10 35 16 C35 27 20 38 20 38 Z" fill="#EC407A" stroke="#F8BBD0" stroke-width="2"/>
+        </svg>`;
+    }
+
+    /* ===================================================== */
+    /* 2. Lanyard Live Discord Status Integration            */
+    /* ===================================================== */
+
+    function initLanyard() {
+        const statusContainer = document.querySelector('[data-lanyard-status]');
+        const presenceContainer = document.getElementById('discord-presence');
+        if (!statusContainer && !presenceContainer) return;
+
+        const fetchPresence = () => {
+            fetch(`https://api.lanyard.rest/v1/users/${DISCORD_USER_ID}`)
+                .then((res) => {
+                    if (!res.ok) throw new Error('Lanyard request failed');
+                    return res.json();
+                })
+                .then((payload) => {
+                    if (!payload.success || !payload.data) return;
+                    renderLanyardStatus(payload.data, statusContainer, presenceContainer);
+                })
+                .catch(() => {
+                    if (statusContainer) {
+                        const dot = statusContainer.querySelector('.status-dot');
+                        const text = statusContainer.querySelector('.lanyard-text');
+                        if (dot) dot.className = 'status-dot offline';
+                        if (text) text.textContent = 'Discord';
+                    }
+                });
+        };
+
+        fetchPresence();
+        setInterval(fetchPresence, 20000);
+    }
+
+    function renderLanyardStatus(data, statusContainer, presenceContainer) {
+        const status = data.discord_status || 'offline';
+        const statusLabels = {
+            online: 'Online',
+            idle: 'Idle',
+            dnd: 'Do Not Disturb',
+            offline: 'Offline'
+        };
+
+        if (statusContainer) {
+            const dot = statusContainer.querySelector('.status-dot');
+            const text = statusContainer.querySelector('.lanyard-text');
+            if (dot) dot.className = `status-dot ${status}`;
+            if (text) text.textContent = statusLabels[status] || 'Offline';
+        }
+
+        if (!presenceContainer) return;
+
+        const user = data.discord_user || {};
+        const avatarUrl = user.avatar
+            ? `https://cdn.discordapp.com/avatars/${user.id}/${user.avatar}.png?size=128`
+            : 'avatar.png';
+
+        if (data.listening_to_spotify && data.spotify) {
+            const sp = data.spotify;
+            presenceContainer.innerHTML = buildPresenceHtml({
+                art: sp.album_art_url || avatarUrl,
+                status,
+                label: '<i class="fa-brands fa-spotify"></i> Listening to Spotify',
+                labelClass: 'spotify',
+                title: sp.song,
+                sub: `by ${sp.artist}`
+            });
+            presenceContainer.hidden = false;
+            return;
+        }
+
+        const activities = Array.isArray(data.activities) ? data.activities : [];
+        const game = activities.find((a) => a.type === 0);
+        if (game) {
+            let gameArt = avatarUrl;
+            if (game.assets && game.assets.large_image) {
+                const img = game.assets.large_image;
+                gameArt = img.startsWith('mp:external/')
+                    ? `https://media.discordapp.net/external/${img.slice(12)}`
+                    : `https://cdn.discordapp.com/app-assets/${game.application_id}/${img}.png`;
+            }
+            presenceContainer.innerHTML = buildPresenceHtml({
+                art: gameArt,
+                status,
+                label: '<i class="fa-solid fa-gamepad"></i> Playing',
+                labelClass: '',
+                title: game.name,
+                sub: game.details || game.state || 'Active on Discord'
+            });
+            presenceContainer.hidden = false;
+            return;
+        }
+
+        const custom = activities.find((a) => a.type === 4);
+        const displayName = user.global_name || user.username || 'prmgvyt';
+        const customText = custom && custom.state
+            ? `${custom.emoji && custom.emoji.name ? `${custom.emoji.name} ` : ''}${custom.state}`
+            : `Status: ${statusLabels[status] || 'Offline'}`;
+
+        presenceContainer.innerHTML = buildPresenceHtml({
+            art: avatarUrl,
+            status,
+            label: '<i class="fa-brands fa-discord"></i> Discord Presence',
+            labelClass: '',
+            title: displayName,
+            sub: customText
+        });
+        presenceContainer.hidden = false;
+    }
+
+    function buildPresenceHtml({ art, status, label, labelClass, title, sub }) {
+        return `
+            <div class="discord-presence">
+                <div class="presence-art-wrap">
+                    <img class="presence-art" src="${escapeHtml(art)}" alt="Discord activity" onerror="this.src='avatar.png'">
+                    <span class="presence-badge status-dot ${escapeHtml(status)}"></span>
+                </div>
+                <div class="presence-info">
+                    <div class="presence-label ${escapeHtml(labelClass)}">${label}</div>
+                    <div class="presence-title">${escapeHtml(title)}</div>
+                    <div class="presence-sub">${escapeHtml(sub)}</div>
+                </div>
+            </div>
+        `;
+    }
+
+    function escapeHtml(str) {
+        return String(str ?? '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;');
+    }
+
+    /* ===================================================== */
+    /* 3. Interactive Animations (3D Tilt, Ripples, Page FX) */
+    /* ===================================================== */
+
+    function initVideoFallback() {
+        const video = document.querySelector('.bg-video');
+        if (!video) return;
+
+        video.addEventListener('error', () => {
+            video.style.display = 'none';
+        });
+
+        const source = video.querySelector('source');
+        if (source) {
+            source.addEventListener('error', () => {
+                video.style.display = 'none';
+            });
+        }
+    }
+
+    function initSpotlightAndTilt() {
+        const card = document.querySelector('.profile-card');
+        if (!card) return;
+
+        const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const isTouch = window.matchMedia('(pointer: coarse)').matches;
+
+        let targetRx = 0;
+        let targetRy = 0;
+        let currentRx = 0;
+        let currentRy = 0;
+        let rafId = null;
+
+        function animateTilt() {
+            currentRx += (targetRx - currentRx) * 0.12;
+            currentRy += (targetRy - currentRy) * 0.12;
+
+            card.style.transform = `rotateX(${currentRx.toFixed(2)}deg) rotateY(${currentRy.toFixed(2)}deg)`;
+
+            if (Math.abs(targetRx - currentRx) > 0.02 || Math.abs(targetRy - currentRy) > 0.02) {
+                rafId = requestAnimationFrame(animateTilt);
+            } else {
+                if (targetRx === 0 && targetRy === 0) {
+                    card.style.transform = '';
+                }
+                rafId = null;
+            }
+        }
+
+        card.addEventListener('mousemove', (e) => {
+            const rect = card.getBoundingClientRect();
+            const px = (e.clientX - rect.left) / rect.width;
+            const py = (e.clientY - rect.top) / rect.height;
+
+            card.style.setProperty('--mouse-x', `${(px * 100).toFixed(1)}%`);
+            card.style.setProperty('--mouse-y', `${(py * 100).toFixed(1)}%`);
+
+            if (!reduceMotion && !isTouch) {
+                targetRy = (px - 0.5) * 6;   // max +/- 3 deg
+                targetRx = (0.5 - py) * 5;   // max +/- 2.5 deg
+                if (!rafId) rafId = requestAnimationFrame(animateTilt);
+            }
+        });
+
+        card.addEventListener('mouseleave', () => {
+            targetRx = 0;
+            targetRy = 0;
+            if (!rafId && !reduceMotion && !isTouch) {
+                rafId = requestAnimationFrame(animateTilt);
+            }
+        });
+    }
+
+    function initClickRipples() {
+        document.addEventListener('click', (e) => {
+            const btn = e.target.closest('.link-button, .action-btn, .nav-pill, .file-button');
+            if (!btn) return;
+
+            const rect = btn.getBoundingClientRect();
+            const size = Math.max(rect.width, rect.height);
+            const ripple = document.createElement('span');
+            ripple.className = 'ripple-wave';
+            ripple.style.width = `${size}px`;
+            ripple.style.height = `${size}px`;
+            ripple.style.left = `${e.clientX - rect.left - size / 2}px`;
+            ripple.style.top = `${e.clientY - rect.top - size / 2}px`;
+
+            btn.appendChild(ripple);
+            ripple.addEventListener('animationend', () => ripple.remove());
+        });
+    }
+
+    function initPageTransitions() {
+        document.addEventListener('click', (e) => {
+            const link = e.target.closest('a[href]');
+            if (!link) return;
+            const href = link.getAttribute('href');
+            if (!href || href.startsWith('#') || link.target === '_blank' || /^https?:\/\//i.test(href)) {
+                return;
+            }
+            if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+
+            e.preventDefault();
+            document.body.classList.add('page-leaving');
+            setTimeout(() => {
+                window.location.href = href;
+            }, 220);
+        });
+    }
+
+    function initParticles(eventKey) {
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+        const canvas = document.getElementById('bg-particles');
+        if (!canvas) return;
+
+        const ctx = canvas.getContext('2d');
+        let width = (canvas.width = window.innerWidth);
+        let height = (canvas.height = window.innerHeight);
+
+        const mouse = { x: -9999, y: -9999 };
+        window.addEventListener('mousemove', (e) => {
+            mouse.x = e.clientX;
+            mouse.y = e.clientY;
+        });
+        window.addEventListener('mouseleave', () => {
+            mouse.x = -9999;
+            mouse.y = -9999;
+        });
+
+        const isFallingEvent = eventKey === 'christmas' || eventKey === 'tet' || eventKey === 'valentine';
+        const baseCount = eventKey === 'christmas' ? 64 : 42;
+        const particleCount = Math.min(baseCount, Math.floor((width * height) / 23000));
+
+        const particles = Array.from({ length: particleCount }, () => createParticle(width, height, eventKey, true));
+
+        window.addEventListener('resize', () => {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+        });
+
+        function createParticle(w, h, ev, randomY) {
+            const y = randomY ? Math.random() * h : -10;
+            if (ev === 'christmas') {
+                return {
+                    x: Math.random() * w,
+                    y,
+                    r: Math.random() * 2.8 + 1.1,
+                    vx: (Math.random() - 0.5) * 0.5,
+                    vy: Math.random() * 0.95 + 0.45,
+                    sway: Math.random() * Math.PI * 2,
+                    alpha: Math.random() * 0.55 + 0.3,
+                    color: '255, 255, 255'
+                };
+            }
+            if (ev === 'tet') {
+                const isMai = Math.random() > 0.45;
+                return {
+                    x: Math.random() * w,
+                    y,
+                    r: Math.random() * 3.2 + 2.2,
+                    vx: (Math.random() - 0.5) * 0.6,
+                    vy: Math.random() * 0.8 + 0.4,
+                    sway: Math.random() * Math.PI * 2,
+                    alpha: Math.random() * 0.5 + 0.35,
+                    color: isMai ? '255, 213, 79' : '255, 138, 175'
+                };
+            }
+            if (ev === 'newyear') {
+                return {
+                    x: Math.random() * w,
+                    y: Math.random() * h,
+                    r: Math.random() * 2.2 + 0.8,
+                    vx: (Math.random() - 0.5) * 0.4,
+                    vy: -(Math.random() * 0.6 + 0.2),
+                    sway: Math.random() * Math.PI * 2,
+                    alpha: Math.random() * 0.6 + 0.2,
+                    color: Math.random() > 0.4 ? '255, 215, 64' : '180, 190, 255'
+                };
+            }
+            if (ev === 'halloween') {
+                return {
+                    x: Math.random() * w,
+                    y: Math.random() * h,
+                    r: Math.random() * 2.2 + 0.8,
+                    vx: (Math.random() - 0.5) * 0.4,
+                    vy: -(Math.random() * 0.5 + 0.15),
+                    sway: 0,
+                    alpha: Math.random() * 0.5 + 0.2,
+                    color: Math.random() > 0.5 ? '255, 112, 67' : '186, 104, 200'
+                };
+            }
+            if (ev === 'valentine') {
+                return {
+                    x: Math.random() * w,
+                    y,
+                    r: Math.random() * 2.8 + 1.4,
+                    vx: (Math.random() - 0.5) * 0.4,
+                    vy: Math.random() * 0.6 + 0.25,
+                    sway: Math.random() * Math.PI * 2,
+                    alpha: Math.random() * 0.5 + 0.25,
+                    color: '244, 143, 177'
+                };
+            }
+            return {
+                x: Math.random() * w,
+                y: Math.random() * h,
+                r: Math.random() * 1.9 + 0.6,
+                vx: (Math.random() - 0.5) * 0.35,
+                vy: (Math.random() - 0.5) * 0.35 - 0.12,
+                sway: 0,
+                alpha: Math.random() * 0.45 + 0.15,
+                color: '180, 190, 255'
+            };
+        }
+
+        function draw() {
+            ctx.clearRect(0, 0, width, height);
+            for (let i = 0; i < particles.length; i++) {
+                const p = particles[i];
+                p.sway += 0.02;
+
+                // Gentle mouse repel interaction
+                const dx = p.x - mouse.x;
+                const dy = p.y - mouse.y;
+                const dist = Math.hypot(dx, dy);
+                if (dist > 0 && dist < 110) {
+                    const force = (110 - dist) / 110;
+                    p.x += (dx / dist) * force * 1.4;
+                    p.y += (dy / dist) * force * 1.4;
+                }
+
+                p.x += p.vx + (isFallingEvent ? Math.sin(p.sway) * 0.4 : 0);
+                p.y += p.vy;
+
+                if (isFallingEvent && p.y > height + 10) {
+                    particles[i] = createParticle(width, height, eventKey, false);
+                    continue;
+                }
+                if (p.x < -10) p.x = width + 10;
+                if (p.x > width + 10) p.x = -10;
+                if (p.y < -10) p.y = height + 10;
+                if (p.y > height + 10) p.y = -10;
+
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(${p.color}, ${p.alpha})`;
+                ctx.fill();
+
+                // Connect nearby particles in non-falling cosmic modes
+                if (!isFallingEvent) {
+                    for (let j = i + 1; j < particles.length; j++) {
+                        const q = particles[j];
+                        const d = Math.hypot(p.x - q.x, p.y - q.y);
+                        if (d < 95) {
+                            ctx.beginPath();
+                            ctx.moveTo(p.x, p.y);
+                            ctx.lineTo(q.x, q.y);
+                            ctx.strokeStyle = `rgba(${p.color}, ${(1 - d / 95) * 0.14})`;
+                            ctx.lineWidth = 0.7;
+                            ctx.stroke();
+                        }
+                    }
+                }
+            }
+            requestAnimationFrame(draw);
+        }
+
+        draw();
+    }
+
+    /* ===================================================== */
+    /* 4. Global Toast & Copy Helpers                        */
+    /* ===================================================== */
+
+    window.showToast = function (message) {
+        let toast = document.getElementById('global-toast');
+        if (!toast) {
+            toast = document.createElement('div');
+            toast.id = 'global-toast';
+            toast.className = 'toast';
+            toast.innerHTML = `<i class="fa-solid fa-circle-check"></i><span></span>`;
+            document.body.appendChild(toast);
+        }
+
+        toast.querySelector('span').textContent = message;
+        toast.classList.add('show');
+
+        clearTimeout(toast._hideTimer);
+        toast._hideTimer = setTimeout(() => {
+            toast.classList.remove('show');
+        }, 2200);
+    };
+
+    window.copyWithFeedback = function (text, button, defaultHtml, successText = 'Copied!') {
+        if (!navigator.clipboard) {
+            window.showToast('Clipboard not available on this context.');
+            return;
+        }
+
+        navigator.clipboard.writeText(text).then(() => {
+            button.classList.add('copied');
+            button.innerHTML = `<i class="fa-solid fa-check"></i> ${successText}`;
+            button.disabled = true;
+            window.showToast(successText);
+
+            setTimeout(() => {
+                button.classList.remove('copied');
+                button.innerHTML = defaultHtml;
+                button.disabled = false;
+            }, 2000);
+        }).catch(() => {
+            window.showToast('Failed to copy to clipboard.');
+        });
+    };
+
+    /* ===================================================== */
+    /* 5. guns.lol Click-to-Enter & Background Music Player  */
+    /* ===================================================== */
+
+    async function initMusicAndEntry() {
+        const enterScreen = document.getElementById('enter-screen');
+        const audio = document.getElementById('bg-music');
+        const pill = document.getElementById('music-pill');
+        const toggleBtn = document.getElementById('music-toggle');
+        const nextBtn = document.getElementById('music-next');
+        const titleEl = document.getElementById('music-title');
+        const volumeEl = document.getElementById('music-volume');
+
+        if (!audio || !pill) return;
+
+        let playlist = await discoverPlaylist();
+        let currentIndex = 0;
+
+        function formatTrackTitle(filename) {
+            return decodeURIComponent(filename)
+                .replace(/\.[^/.]+$/, '')
+                .replace(/[-_]+/g, ' ')
+                .trim();
+        }
+
+        async function discoverPlaylist() {
+            const tracks = [];
+            const seen = new Set();
+
+            const addTrack = (title, src) => {
+                const normalized = src.startsWith('music/') ? src : `music/${src.replace(/^\/+/, '')}`;
+                if (seen.has(normalized)) return;
+                seen.add(normalized);
+                tracks.push({
+                    title: title || formatTrackTitle(normalized.split('/').pop()),
+                    src: normalized
+                });
+            };
+
+            // 1. Load from music/music.json (cache-busted)
+            try {
+                const res = await fetch(`music/music.json?v=${Date.now()}`);
+                if (res.ok) {
+                    const data = await res.json();
+                    if (Array.isArray(data.tracks)) {
+                        data.tracks.forEach((t) => {
+                            if (t && t.src) addTrack(t.title, t.src);
+                        });
+                    }
+                }
+            } catch (_) {
+                // Ignore if music.json is absent
+            }
+
+            // 2. Auto-discover any extra sound files if server exposes directory index
+            try {
+                const dirRes = await fetch('music/');
+                if (dirRes.ok) {
+                    const html = await dirRes.text();
+                    const doc = new DOMParser().parseFromString(html, 'text/html');
+                    const links = doc.querySelectorAll('a[href]');
+                    links.forEach((a) => {
+                        const href = a.getAttribute('href') || '';
+                        if (/\.(mp3|mp4|wav|ogg|m4a|aac|flac|webm)$/i.test(href)) {
+                            const file = href.split('/').pop();
+                            addTrack(formatTrackTitle(file), `music/${file}`);
+                        }
+                    });
+                }
+            } catch (_) {
+                // Static hosts without directory listing will use music.json
+            }
+
+            return tracks;
+        }
+
+        function loadTrack(index, autoPlay = false) {
+            if (playlist.length === 0) {
+                if (titleEl) titleEl.textContent = 'No sound';
+                pill.style.display = 'none';
+                return;
+            }
+            pill.style.display = '';
+            currentIndex = (index + playlist.length) % playlist.length;
+            const track = playlist[currentIndex];
+            audio.src = track.src;
+            if (titleEl) titleEl.textContent = track.title;
+            if (autoPlay) {
+                audio.play().then(syncPlayState).catch(() => syncPlayState());
+            }
+        }
+
+        function syncPlayState() {
+            const isPlaying = !audio.paused && !audio.ended;
+            pill.classList.toggle('playing', isPlaying);
+            if (toggleBtn) {
+                toggleBtn.innerHTML = isPlaying
+                    ? '<i class="fa-solid fa-pause"></i>'
+                    : '<i class="fa-solid fa-play"></i>';
+            }
+        }
+
+        audio.volume = volumeEl ? parseFloat(volumeEl.value) : 0.45;
+        loadTrack(0, false);
+
+        audio.addEventListener('play', syncPlayState);
+        audio.addEventListener('pause', syncPlayState);
+
+        if (enterScreen) {
+            const enterSite = () => {
+                if (enterScreen.classList.contains('hidden')) return;
+                enterScreen.classList.add('hidden');
+                if (playlist.length > 0) {
+                    audio.play().then(syncPlayState).catch(() => syncPlayState());
+                }
+            };
+
+            enterScreen.addEventListener('click', enterSite);
+            enterScreen.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    enterSite();
+                }
+            });
+        }
+
+        if (toggleBtn) {
+            toggleBtn.addEventListener('click', () => {
+                if (playlist.length === 0) return;
+                if (audio.paused) {
+                    audio.play().then(syncPlayState).catch(() => syncPlayState());
+                } else {
+                    audio.pause();
+                    syncPlayState();
+                }
+            });
+        }
+
+        if (nextBtn) {
+            nextBtn.addEventListener('click', () => {
+                if (playlist.length === 0) return;
+                loadTrack(currentIndex + 1, true);
+            });
+        }
+
+        if (volumeEl) {
+            volumeEl.addEventListener('input', () => {
+                audio.volume = parseFloat(volumeEl.value);
+            });
+        }
+    }
+})();

@@ -1,0 +1,12 @@
+{
+    "tracks": [
+        {
+            "title": "05 (Không Phai)",
+            "src": "music/khong-phai.mp4"
+        },
+        {
+            "title": "Last Christmas",
+            "src": "music/last-christmas.mp4"
+        }
+    ]
+}

@@ -1,34 +1,9 @@
 {
     "buttons": [
         {
-            "name": "Minecraft",
-            "url": "https://minecraft.prmgvyt.io.vn",
-            "icon": "fa-solid fa-cube"
-        },
-        {
-            "name": "Support Hub",
-            "url": "https://support.prmgvyt.io.vn",
-            "icon": "fa-solid fa-headset"
-        },
-        {
-            "name": "Status Page",
-            "url": "https://status.prmgvyt.io.vn",
-            "icon": "fa-solid fa-bolt" 
-        },
-        {
-            "name": "Other Websites",
-            "url": "otherwebsites/websites.html",
-            "icon": "fa-brands fa-chrome"
-        },
-        {
             "name": "GitHub",
             "url": "https://github.com/iamprmgvyt",
             "icon": "fa-brands fa-github"
-        },
-        {
-            "name": "Facebook",
-            "url": "https://www.facebook.com/giabaonguyen2001",
-            "icon": "fa-brands fa-facebook"
         },
         {
             "name": "YouTube",
@@ -39,6 +14,11 @@
             "name": "Discord",
             "url": "https://discord.gg/Pf3z9z7w96",
             "icon": "fa-brands fa-discord"
+        },
+        {
+            "name": "Gaming Story",
+            "url": "story/index.html",
+            "icon": "fa-solid fa-gamepad"
         },
         {
             "name": "Blog",

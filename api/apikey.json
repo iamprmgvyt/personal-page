@@ -1,0 +1,14 @@
+{
+    "apikeys": [
+        {
+            "name": "Google Safe Browsing",
+            "description": "Used for checking domains",
+            "key": "AIzaSyAewEUgOlzjIqHnksIkrKBOapKvBbh9-mI"
+        },
+        {
+            "name": "Gemini API Key",
+            "description": "Used for Gemini AI Models(Please choose 1 to 1.5 models to use)",
+            "key": "AIzaSyD9ZDI5xgjEmoNn6m9QjHgw3DJu4v1ADpw"
+        }
+    ]
+}
