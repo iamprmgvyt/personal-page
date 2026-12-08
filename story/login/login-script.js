@@ -1,7 +1,6 @@
 document.addEventListener('DOMContentLoaded', function () {
     const form = document.getElementById('login-form');
     const passwordInput = document.getElementById('story-password');
-    const apiKeyInput = document.getElementById('cf-api-key');
     const errorBox = document.getElementById('login-error');
     const submitBtn = document.getElementById('login-submit');
 
@@ -16,8 +15,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
-                    password: passwordInput.value,
-                    apiKey: apiKeyInput.value
+                    password: passwordInput.value
                 })
             });
 

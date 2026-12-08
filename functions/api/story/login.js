@@ -17,9 +17,9 @@ export async function onRequestPost(context) {
         return notFoundResponse();
     }
 
-    if (!env.STORY_PASS || !env.CF_API_KEY) {
+    if (!env.STORY_PASS) {
         return jsonResponse(
-            { ok: false, error: 'Server is missing STORY_PASS or CF_API_KEY.' },
+            { ok: false, error: 'Server is missing STORY_PASS.' },
             500
         );
     }
@@ -41,12 +41,9 @@ export async function onRequestPost(context) {
     }
 
     const password = String(body.password || '');
-    const apiKey = String(body.apiKey || '');
-
     const passOk = timingSafeEqual(password, env.STORY_PASS);
-    const keyOk = timingSafeEqual(apiKey, env.CF_API_KEY);
 
-    if (!passOk || !keyOk) {
+    if (!passOk) {
         const result = await recordFailedAttempt(ip);
         if (result.blocked) {
             return jsonResponse(
@@ -55,7 +52,7 @@ export async function onRequestPost(context) {
             );
         }
         return jsonResponse(
-            { ok: false, error: `Invalid password or CF API Key. ${result.remaining} attempts left.` },
+            { ok: false, error: `Invalid password. ${result.remaining} attempts left.` },
             401
         );
     }
