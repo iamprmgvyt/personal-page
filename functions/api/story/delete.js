@@ -18,36 +18,36 @@ export async function onRequestPost(context) {
     }
 
     if (!(await verifySession(request, env))) {
-        return jsonResponse({ ok: false, error: 'Chưa đăng nhập.' }, 401);
+        return jsonResponse({ ok: false, error: 'Unauthorized.' }, 401);
     }
 
     if (!env.GITHUB_TOKEN || !env.GITHUB_REPO) {
-        return jsonResponse({ ok: false, error: 'Chưa cấu hình GITHUB_TOKEN hoặc GITHUB_REPO.' }, 500);
+        return jsonResponse({ ok: false, error: 'Server is missing GITHUB_TOKEN or GITHUB_REPO.' }, 500);
     }
 
     let body;
     try {
         body = await request.json();
     } catch {
-        return jsonResponse({ ok: false, error: 'Dữ liệu không hợp lệ.' }, 400);
+        return jsonResponse({ ok: false, error: 'Invalid request.' }, 400);
     }
 
     const id = String(body.id || '').trim();
     if (!id) {
-        return jsonResponse({ ok: false, error: 'Thiếu ID story.' }, 400);
+        return jsonResponse({ ok: false, error: 'Missing story ID.' }, 400);
     }
 
     try {
         const indexFile = await githubGetFile(env, 'story/stories.json');
         if (!indexFile || !indexFile.content) {
-            return jsonResponse({ ok: false, error: 'Không tìm thấy stories.json.' }, 404);
+            return jsonResponse({ ok: false, error: 'stories.json not found.' }, 404);
         }
 
         const parsed = JSON.parse(base64ToUtf8(indexFile.content));
         const stories = Array.isArray(parsed.stories) ? parsed.stories : [];
         const target = stories.find((s) => s.id === id);
         if (!target) {
-            return jsonResponse({ ok: false, error: 'Không tìm thấy story.' }, 404);
+            return jsonResponse({ ok: false, error: 'Story not found.' }, 404);
         }
 
         const updated = stories.filter((s) => s.id !== id);

@@ -19,7 +19,7 @@ export async function onRequestPost(context) {
 
     if (!env.STORY_PASS || !env.CF_API_KEY) {
         return jsonResponse(
-            { ok: false, error: 'Server chưa cấu hình STORY_PASS hoặc CF_API_KEY trong Cloudflare Pages.' },
+            { ok: false, error: 'Server is missing STORY_PASS or CF_API_KEY.' },
             500
         );
     }
@@ -28,7 +28,7 @@ export async function onRequestPost(context) {
     const rate = await checkRateLimit(ip);
     if (rate.blocked) {
         return jsonResponse(
-            { ok: false, error: `IP của bạn đã bị tạm khóa do nhập sai nhiều lần. Thử lại sau ${rate.minutesLeft} phút.` },
+            { ok: false, error: `Your IP is temporarily blocked. Try again in ${rate.minutesLeft} min.` },
             403
         );
     }
@@ -37,7 +37,7 @@ export async function onRequestPost(context) {
     try {
         body = await request.json();
     } catch {
-        return jsonResponse({ ok: false, error: 'Dữ liệu gửi lên không hợp lệ.' }, 400);
+        return jsonResponse({ ok: false, error: 'Invalid request body.' }, 400);
     }
 
     const password = String(body.password || '');
@@ -50,12 +50,12 @@ export async function onRequestPost(context) {
         const result = await recordFailedAttempt(ip);
         if (result.blocked) {
             return jsonResponse(
-                { ok: false, error: 'Sai mật khẩu hoặc API Key quá 5 lần. IP đã bị chặn 30 phút!' },
+                { ok: false, error: 'Too many failed attempts. Your IP is blocked for 30 minutes.' },
                 403
             );
         }
         return jsonResponse(
-            { ok: false, error: `Sai mật khẩu hoặc CF API Key! Còn ${result.remaining} lần thử.` },
+            { ok: false, error: `Invalid password or CF API Key. ${result.remaining} attempts left.` },
             401
         );
     }
@@ -64,7 +64,7 @@ export async function onRequestPost(context) {
     const cookie = await createSessionCookie(env);
 
     return jsonResponse(
-        { ok: true, message: 'Đăng nhập thành công!' },
+        { ok: true, message: 'Signed in successfully!' },
         200,
         { 'Set-Cookie': cookie }
     );

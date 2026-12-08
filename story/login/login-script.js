@@ -9,7 +9,7 @@ document.addEventListener('DOMContentLoaded', function () {
         e.preventDefault();
         errorBox.hidden = true;
         submitBtn.disabled = true;
-        submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Đang xác thực...';
+        submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Verifying...';
 
         try {
             const res = await fetch('/api/story/login', {
@@ -23,12 +23,12 @@ document.addEventListener('DOMContentLoaded', function () {
 
             const data = await res.json();
             if (!res.ok || !data.ok) {
-                throw new Error(data.error || 'Đăng nhập thất bại.');
+                throw new Error(data.error || 'Login failed.');
             }
 
             submitBtn.classList.add('success');
-            submitBtn.innerHTML = '<i class="fa-solid fa-check"></i> Thành công!';
-            window.showToast('Đăng nhập thành công!');
+            submitBtn.innerHTML = '<i class="fa-solid fa-check"></i> Success!';
+            window.showToast('Signed in successfully!');
 
             setTimeout(() => {
                 window.location.href = '/story/admin/';
@@ -37,7 +37,7 @@ document.addEventListener('DOMContentLoaded', function () {
             errorBox.textContent = err.message;
             errorBox.hidden = false;
             submitBtn.disabled = false;
-            submitBtn.innerHTML = '<i class="fa-solid fa-right-to-bracket"></i> Đăng nhập';
+            submitBtn.innerHTML = '<i class="fa-solid fa-right-to-bracket"></i> Sign In';
         }
     });
 });

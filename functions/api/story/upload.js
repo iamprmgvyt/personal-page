@@ -20,12 +20,12 @@ export async function onRequestPost(context) {
     }
 
     if (!(await verifySession(request, env))) {
-        return jsonResponse({ ok: false, error: 'Phiên đăng nhập hết hạn hoặc chưa đăng nhập.' }, 401);
+        return jsonResponse({ ok: false, error: 'Unauthorized or session expired.' }, 401);
     }
 
     if (!env.GITHUB_TOKEN || !env.GITHUB_REPO) {
         return jsonResponse(
-            { ok: false, error: 'Chưa cấu hình GITHUB_TOKEN hoặc GITHUB_REPO trong Cloudflare Pages.' },
+            { ok: false, error: 'Server is missing GITHUB_TOKEN or GITHUB_REPO.' },
             500
         );
     }
@@ -34,7 +34,7 @@ export async function onRequestPost(context) {
     try {
         formData = await request.formData();
     } catch {
-        return jsonResponse({ ok: false, error: 'Form upload không hợp lệ.' }, 400);
+        return jsonResponse({ ok: false, error: 'Invalid upload form.' }, 400);
     }
 
     const file = formData.get('image');
@@ -43,15 +43,15 @@ export async function onRequestPost(context) {
     const caption = String(formData.get('caption') || '').trim().slice(0, 500);
 
     if (!file || typeof file.arrayBuffer !== 'function' || file.size === 0) {
-        return jsonResponse({ ok: false, error: 'Vui lòng chọn ảnh để đăng.' }, 400);
+        return jsonResponse({ ok: false, error: 'Please select an image to upload.' }, 400);
     }
 
     if (!file.type || !file.type.startsWith('image/')) {
-        return jsonResponse({ ok: false, error: 'Chỉ hỗ trợ tải lên file ảnh.' }, 400);
+        return jsonResponse({ ok: false, error: 'Only image files are supported.' }, 400);
     }
 
     if (file.size > MAX_FILE_SIZE) {
-        return jsonResponse({ ok: false, error: 'Ảnh vượt quá giới hạn 18 MB.' }, 400);
+        return jsonResponse({ ok: false, error: 'Image exceeds 18 MB limit.' }, 400);
     }
 
     const extMap = {

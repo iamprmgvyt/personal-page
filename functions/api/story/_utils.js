@@ -25,7 +25,7 @@ export function isVietnamOrLocal(request) {
 }
 
 export function notFoundResponse() {
-    return new Response('404 - Không tìm thấy trang này.', {
+    return new Response('404 - Page not found.', {
         status: 404,
         headers: { 'Content-Type': 'text/plain; charset=utf-8' }
     });

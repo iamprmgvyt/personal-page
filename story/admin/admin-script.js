@@ -29,13 +29,13 @@ document.addEventListener('DOMContentLoaded', function () {
 
         const file = fileInput.files && fileInput.files[0];
         if (!file) {
-            errorBox.textContent = 'Vui lòng chọn ảnh để đăng.';
+            errorBox.textContent = 'Please select an image to upload.';
             errorBox.hidden = false;
             return;
         }
 
         submitBtn.disabled = true;
-        submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Đang tải lên...';
+        submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Uploading...';
 
         try {
             const fd = new FormData();
@@ -51,20 +51,20 @@ document.addEventListener('DOMContentLoaded', function () {
 
             const data = await res.json();
             if (!res.ok || !data.ok) {
-                throw new Error(data.error || 'Tải lên thất bại.');
+                throw new Error(data.error || 'Upload failed.');
             }
 
-            window.showToast('Đã đăng story mới!');
+            window.showToast('Story published!');
             form.reset();
             previewImg.hidden = true;
-            dropLabel.textContent = 'Chọn hoặc kéo thả ảnh chơi game vào đây';
+            dropLabel.textContent = 'Click or drag & drop a gaming screenshot here';
             loadStories();
         } catch (err) {
             errorBox.textContent = err.message;
             errorBox.hidden = false;
         } finally {
             submitBtn.disabled = false;
-            submitBtn.innerHTML = '<i class="fa-solid fa-upload"></i> Đăng Story';
+            submitBtn.innerHTML = '<i class="fa-solid fa-upload"></i> Publish Story';
         }
     });
 
@@ -76,14 +76,14 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     async function loadStories() {
-        listEl.innerHTML = '<p class="status-message">Đang tải danh sách...</p>';
+        listEl.innerHTML = '<p class="status-message">Loading stories...</p>';
         try {
             const res = await fetch(`/api/story/list?v=${Date.now()}`);
             const data = await res.json();
             const stories = Array.isArray(data.stories) ? data.stories : [];
 
             if (stories.length === 0) {
-                listEl.innerHTML = '<p class="status-message">Chưa có story nào.</p>';
+                listEl.innerHTML = '<p class="status-message">No stories posted yet.</p>';
                 return;
             }
 
@@ -115,11 +115,11 @@ document.addEventListener('DOMContentLoaded', function () {
                         body: JSON.stringify({ id: story.id })
                     });
                     if (r.ok) {
-                        window.showToast('Đã xóa story!');
+                        window.showToast('Story deleted!');
                         loadStories();
                     } else {
                         delBtn.disabled = false;
-                        window.showToast('Xóa thất bại.');
+                        window.showToast('Failed to delete story.');
                     }
                 });
 
@@ -127,7 +127,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 listEl.appendChild(item);
             });
         } catch {
-            listEl.innerHTML = '<p class="status-message error">Không thể tải danh sách story.</p>';
+            listEl.innerHTML = '<p class="status-message error">Could not load stories.</p>';
         }
     }
 

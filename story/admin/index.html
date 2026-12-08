@@ -37,42 +37,42 @@
             <img src="../../avatar.png" alt="prmgvyt avatar" class="block-icon">
         </div>
 
-        <h1 class="name">Đăng Gaming Story</h1>
-        <p class="bio">Upload ảnh chơi game mới lên trang /story.</p>
+        <h1 class="name">Post Gaming Story</h1>
+        <p class="bio">Upload a new gaming screenshot to /story.</p>
 
         <form id="upload-form" class="story-form">
             <label for="story-image" class="upload-dropzone" id="upload-dropzone">
                 <i class="fa-solid fa-cloud-arrow-up"></i>
-                <span id="dropzone-label">Chọn hoặc kéo thả ảnh chơi game vào đây</span>
+                <span id="dropzone-label">Click or drag & drop a gaming screenshot here</span>
                 <img id="image-preview" class="upload-preview" hidden alt="Preview">
                 <input id="story-image" type="file" accept="image/*" hidden required>
             </label>
 
             <div class="form-row">
                 <div class="form-group">
-                    <label for="story-title"><i class="fa-solid fa-heading"></i> Tiêu đề</label>
-                    <input id="story-title" type="text" class="glass-input" placeholder="VD: Clutch 1v5 cực gắt" maxlength="100" required>
+                    <label for="story-title"><i class="fa-solid fa-heading"></i> Title</label>
+                    <input id="story-title" type="text" class="glass-input" placeholder="e.g. Insane 1v5 Clutch" maxlength="100" required>
                 </div>
                 <div class="form-group">
-                    <label for="story-game"><i class="fa-solid fa-gamepad"></i> Tên Game</label>
-                    <input id="story-game" type="text" class="glass-input" placeholder="VD: Valorant / Minecraft" maxlength="60">
+                    <label for="story-game"><i class="fa-solid fa-gamepad"></i> Game</label>
+                    <input id="story-game" type="text" class="glass-input" placeholder="e.g. Valorant / Minecraft" maxlength="60">
                 </div>
             </div>
 
             <div class="form-group">
-                <label for="story-caption"><i class="fa-solid fa-comment-dots"></i> Mô tả</label>
-                <textarea id="story-caption" class="glass-input" rows="2" placeholder="Kể thêm về khoảnh khắc này..." maxlength="500"></textarea>
+                <label for="story-caption"><i class="fa-solid fa-comment-dots"></i> Caption</label>
+                <textarea id="story-caption" class="glass-input" rows="2" placeholder="Describe this moment..." maxlength="500"></textarea>
             </div>
 
             <div id="upload-error" class="form-error" hidden></div>
 
             <button id="upload-submit" type="submit" class="action-btn" style="width: 100%;">
-                <i class="fa-solid fa-upload"></i> Đăng Story
+                <i class="fa-solid fa-upload"></i> Publish Story
             </button>
         </form>
 
         <div class="admin-divider"></div>
-        <h3 class="bot-title" style="text-align: left; margin-bottom: 12px;">Danh sách Story đã đăng</h3>
+        <h3 class="bot-title" style="text-align: left; margin-bottom: 12px;">Published Stories</h3>
         <div id="admin-story-list" class="cards-stack"></div>
 
         <footer class="card-footer">

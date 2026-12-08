@@ -28,7 +28,7 @@ document.addEventListener('DOMContentLoaded', function () {
     fetchStories()
         .then((stories) => {
             if (stories.length === 0) {
-                container.innerHTML = '<p class="status-message" style="grid-column: 1 / -1;">Chưa có story nào được đăng.</p>';
+                container.innerHTML = '<p class="status-message" style="grid-column: 1 / -1;">No stories posted yet.</p>';
                 return;
             }
 
@@ -81,7 +81,7 @@ document.addEventListener('DOMContentLoaded', function () {
             });
         })
         .catch(() => {
-            container.innerHTML = '<p class="status-message" style="grid-column: 1 / -1;">Chưa có story nào được đăng.</p>';
+            container.innerHTML = '<p class="status-message" style="grid-column: 1 / -1;">No stories posted yet.</p>';
         });
 
     function openLightbox(story) {
@@ -111,9 +111,9 @@ document.addEventListener('DOMContentLoaded', function () {
     function formatDate(iso) {
         if (!iso) return '';
         try {
-            return new Date(iso).toLocaleDateString('vi-VN', {
+            return new Date(iso).toLocaleDateString('en-US', {
                 day: '2-digit',
-                month: '2-digit',
+                month: 'short',
                 year: 'numeric'
             });
         } catch {
