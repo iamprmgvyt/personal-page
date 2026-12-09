@@ -52,6 +52,80 @@
     let activeEventKey = 'default';
     let lanyardTimer = null;
 
+    // Start warming browser cache immediately at script parse time (before DOMContentLoaded)
+    const earlyBoot = (() => {
+        if (window.location.protocol === 'file:') return null;
+        const isRootLanding = window.location.pathname === '/' || window.location.pathname.endsWith('/index.html');
+        if (!isRootLanding) return null;
+
+        let completed = 0;
+        const listeners = new Set();
+        const extraAssets = [];
+        let total = PRELOAD_URLS.length + 1; // +1 for primary audio track
+
+        const notify = () => {
+            const pct = Math.min(100, Math.round((completed / total) * 100));
+            listeners.forEach((fn) => fn(pct));
+        };
+
+        const fetchAsset = async (url) => {
+            try {
+                const res = await fetch(url, { cache: 'force-cache' });
+                if (!res.ok) return null;
+                if (url.endsWith('.html') || url === '/') {
+                    preloadedHtml[url] = await res.text();
+                } else if (/\.(mp3|m4a|ogg|wav|mp4)$/i.test(url)) {
+                    const blob = await res.blob();
+                    preloadedAudioBlobs[url] = URL.createObjectURL(blob);
+                }
+                return res;
+            } catch (_) {
+                return null;
+            } finally {
+                completed++;
+                notify();
+            }
+        };
+
+        const assetPromises = PRELOAD_URLS.map((u) => fetchAsset(u));
+
+        // Fetch music.json immediately and start preloading track 0 right away in parallel
+        const musicPromise = fetch(`/music/music.json?v=${Date.now()}`)
+            .then((r) => (r.ok ? r.json() : null))
+            .then((data) => {
+                if (!data || !Array.isArray(data.tracks) || data.tracks.length === 0) {
+                    completed++;
+                    notify();
+                    return data;
+                }
+                const firstSrc = '/' + data.tracks[0].src.replace(/^\/+/, '');
+                const restPromise = fetchAsset(firstSrc);
+                extraAssets.push(restPromise);
+                return { data, firstSrc, restPromise };
+            })
+            .catch(() => {
+                completed++;
+                notify();
+                return null;
+            });
+
+        const allDonePromise = Promise.allSettled([
+            ...assetPromises,
+            musicPromise.then((m) => (m && m.restPromise ? m.restPromise : null))
+        ]);
+
+        return {
+            musicPromise,
+            allDonePromise,
+            getPct: () => Math.min(100, Math.round((completed / total) * 100)),
+            subscribe: (fn) => {
+                listeners.add(fn);
+                fn(Math.min(100, Math.round((completed / total) * 100)));
+                return () => listeners.delete(fn);
+            }
+        };
+    })();
+
     window.__registerPageInit = function (key, fn) {
         pageInits[key] = fn;
         if (document.readyState === 'loading') {
@@ -913,35 +987,53 @@
                 });
             };
 
-            try {
-                const res = await fetch(`${prefix}music/music.json?v=${Date.now()}`);
-                if (res.ok) {
-                    const data = await res.json();
-                    if (Array.isArray(data.tracks)) {
+            const isLocalHost = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+            if (earlyBoot && prefix === '/') {
+                try {
+                    const m = await earlyBoot.musicPromise;
+                    const data = m && m.data ? m.data : m;
+                    if (data && Array.isArray(data.tracks)) {
                         data.tracks.forEach((t) => {
                             if (t && t.src) addTrack(t.title, t.src);
                         });
                     }
+                } catch (_) {
+                    // ignore
                 }
-            } catch (_) {
-                // ignore
+            } else {
+                try {
+                    const res = await fetch(`${prefix}music/music.json?v=${Date.now()}`);
+                    if (res.ok) {
+                        const data = await res.json();
+                        if (Array.isArray(data.tracks)) {
+                            data.tracks.forEach((t) => {
+                                if (t && t.src) addTrack(t.title, t.src);
+                            });
+                        }
+                    }
+                } catch (_) {
+                    // ignore
+                }
             }
 
-            try {
-                const dirRes = await fetch(`${prefix}music/`);
-                if (dirRes.ok) {
-                    const html = await dirRes.text();
-                    const doc = new DOMParser().parseFromString(html, 'text/html');
-                    doc.querySelectorAll('a[href]').forEach((a) => {
-                        const href = a.getAttribute('href') || '';
-                        if (/\.(mp3|mp4|wav|ogg|m4a|aac|flac|webm)$/i.test(href)) {
-                            const file = href.split('/').pop();
-                            addTrack(formatTrackTitle(file), `music/${file}`);
-                        }
-                    });
+            // Only probe directory listing on localhost dev servers (avoids wasted 404 on static CDNs)
+            if (isLocalHost) {
+                try {
+                    const dirRes = await fetch(`${prefix}music/`);
+                    if (dirRes.ok) {
+                        const html = await dirRes.text();
+                        const doc = new DOMParser().parseFromString(html, 'text/html');
+                        doc.querySelectorAll('a[href]').forEach((a) => {
+                            const href = a.getAttribute('href') || '';
+                            if (/\.(mp3|mp4|wav|ogg|m4a|aac|flac|webm)$/i.test(href)) {
+                                const file = href.split('/').pop();
+                                addTrack(formatTrackTitle(file), `music/${file}`);
+                            }
+                        });
+                    }
+                } catch (_) {
+                    // ignore
                 }
-            } catch (_) {
-                // ignore
             }
 
             return tracks;
@@ -1045,11 +1137,27 @@
                 loadTrack(currentIndex, false, 0);
                 audio.load();
                 loaderEl.classList.add('done');
+                enterTextEl.hidden = false;
                 enterTextEl.classList.remove('waiting');
                 enterTextEl.classList.add('ready');
                 assetsReady = true;
+
+                // Silently warm remaining tracks in background after entry screen is ready
+                playlist.slice(1).forEach((t) => {
+                    if (!preloadedAudioBlobs[t.src]) {
+                        fetch(t.src, { cache: 'force-cache' })
+                            .then((r) => (r.ok ? r.blob() : null))
+                            .then((b) => { if (b) preloadedAudioBlobs[t.src] = URL.createObjectURL(b); })
+                            .catch(() => {});
+                    }
+                });
             } else {
                 loadTrack(currentIndex, false, 0);
+                if (enterTextEl) {
+                    enterTextEl.hidden = false;
+                    enterTextEl.classList.remove('waiting');
+                    enterTextEl.classList.add('ready');
+                }
                 assetsReady = true;
             }
 
@@ -1107,47 +1215,53 @@
             return;
         }
 
-        const targets = [...PRELOAD_URLS];
-        if (primaryAudioSrc) {
-            targets.push(primaryAudioSrc);
-        }
+        if (earlyBoot) {
+            const unsub = earlyBoot.subscribe((pct) => {
+                if (barFill) barFill.style.width = `${pct}%`;
+                if (statusEl) statusEl.textContent = `Loading resources... ${pct}%`;
+            });
 
-        let completed = 0;
-        const total = targets.length;
+            // Hard cap at 2.2s so loading always completes well under 3s while background fetches finish silently
+            await Promise.race([
+                earlyBoot.allDonePromise,
+                new Promise((resolve) => setTimeout(resolve, 2200))
+            ]);
+            unsub();
+        } else {
+            const targets = [...PRELOAD_URLS];
+            if (primaryAudioSrc) targets.push(primaryAudioSrc);
 
-        const updateProgress = () => {
-            completed++;
-            const pct = Math.min(100, Math.round((completed / total) * 100));
-            if (barFill) barFill.style.width = `${pct}%`;
-            if (statusEl) statusEl.textContent = `Loading resources... ${pct}%`;
-        };
-
-        const preloadTasks = targets.map(async (url) => {
-            try {
-                const res = await fetch(url, { cache: 'force-cache' });
-                if (!res.ok) return;
-                if (url.endsWith('.html') || url === '/') {
-                    preloadedHtml[url] = await res.text();
-                } else if (/\.(mp3|m4a|ogg|wav|mp4)$/i.test(url)) {
-                    const blob = await res.blob();
-                    preloadedAudioBlobs[url] = URL.createObjectURL(blob);
+            let completed = 0;
+            const total = targets.length;
+            const preloadTasks = targets.map(async (url) => {
+                try {
+                    const res = await fetch(url, { cache: 'force-cache' });
+                    if (!res.ok) return;
+                    if (url.endsWith('.html') || url === '/') {
+                        preloadedHtml[url] = await res.text();
+                    } else if (/\.(mp3|m4a|ogg|wav|mp4)$/i.test(url)) {
+                        const blob = await res.blob();
+                        preloadedAudioBlobs[url] = URL.createObjectURL(blob);
+                    }
+                } catch (_) {
+                    // ignore
+                } finally {
+                    completed++;
+                    const pct = Math.min(100, Math.round((completed / total) * 100));
+                    if (barFill) barFill.style.width = `${pct}%`;
+                    if (statusEl) statusEl.textContent = `Loading resources... ${pct}%`;
                 }
-            } catch (_) {
-                // Ignore individual asset failure
-            } finally {
-                updateProgress();
-            }
-        });
+            });
 
-        // Wait up to 10s so the primary audio finishes buffering into RAM before click-to-enter appears
-        await Promise.race([
-            Promise.allSettled(preloadTasks),
-            new Promise((resolve) => setTimeout(resolve, 10000))
-        ]);
+            await Promise.race([
+                Promise.allSettled(preloadTasks),
+                new Promise((resolve) => setTimeout(resolve, 2200))
+            ]);
+        }
 
         if (barFill) barFill.style.width = '100%';
         if (statusEl) statusEl.textContent = 'Ready 100%';
-        await new Promise((resolve) => setTimeout(resolve, 260));
+        await new Promise((resolve) => setTimeout(resolve, 160));
     }
 
     function initCursorGlow() {

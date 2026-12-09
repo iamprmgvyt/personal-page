@@ -1989,16 +1989,28 @@ body.theme-christmas .cursor-glow {
 }
 
 .enter-text.waiting {
+    display: none;
+    animation: none;
     opacity: 0;
-    transform: translateY(8px) scale(0.96);
     pointer-events: none;
-    position: absolute;
 }
 
 .enter-text.ready {
+    display: block;
     opacity: 1;
     transform: translateY(0) scale(1);
-    transition: opacity 0.5s ease, transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+    animation: enterReadyIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards, enterPulse 2.4s ease-in-out 0.45s infinite;
+}
+
+@keyframes enterReadyIn {
+    from {
+        opacity: 0;
+        transform: translateY(8px) scale(0.96);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
 }
 
 /* Soft navigation transition for .profile-card */
