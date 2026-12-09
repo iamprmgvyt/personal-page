@@ -34,9 +34,14 @@ All pages share a unified **Dark Glassmorphism** aesthetic:
 
 ---
 
-## 3. Hub (`index.html`, `script.js`, `buttons.json`) — guns.lol Style
-- **Entry Screen (`#enter-screen`)**: Minimal centered glowing `click to enter...` overlay (no subtitle) that fades out on click/Enter/Space and unlocks audio playback.
-- **Floating Music Player (`#music-pill`)**:
+## 3. Hub (`index.html`, `script.js`, `buttons.json`, `sw.js`) — guns.lol Style
+- **Preloader + Entry Screen (`#enter-screen`)**:
+  - Before revealing `click to enter...`, `#enter-loader` runs `runPreloader()` in `effects.js` (spinning avatar ring, progress bar, percentage `0% -> 100%`) to preload and warm browser/`sw.js` cache for all sub-page HTMLs, scripts, JSONs, bot images, and the primary audio track (with a 4s timeout safeguard).
+  - Once complete, `#enter-loader` fades out and reveals centered `click to enter...` (no subtitle), unlocking audio playback on click/Enter/Space.
+- **Continuous Music & Soft SPA Navigation (`#music-pill`, `effects.js`, `sw.js`)**:
+  - **Soft SPA Router (`navigateSoft`)**: Intercepts internal navigation across Hub and all public sub-pages (`/discordbot/`, `/projects/`, `/api/`, `/blog/`, `/story/`, `/viewsource/`) and swaps `.profile-card` + runs `__registerPageInit` hooks without unmounting `<audio id="bg-music">` or `#music-pill`, so audio continues playing seamlessly at the exact timestamp across page switches.
+  - **`sessionStorage` Sync (`prmgvyt_music_state`)**: Continuously saves `{ index, currentTime, playing, volume }` so direct sub-page visits or reloads resume at the saved timestamp.
+  - **Service Worker (`sw.js`)**: Pre-caches static assets for instant transitions, uses Network-First for `.json`, and bypasses `/api/*`, `/story/login*`, `/story/admin*`.
   - Play/Pause, animated equalizer bars, track switcher, volume slider, and `#music-progress-fill` progress hairline.
   - **No hardcoded playlist in JS**: `discoverPlaylist()` in `effects.js` loads `music/music.json?v=${Date.now()}` and also scans `music/` directory listings if exposed by the server.
   - Current tracks in `music/`: `khong-phai.mp4` and `last-christmas.mp4`.
@@ -66,7 +71,7 @@ All JSON fetches include `?v=${Date.now()}` cache-busting:
 - `projects/` (`myprojects.html`, `projects-script.js`, `projects.json`): displays project cards, tech tags, `View Code`, `Copy Link`.
 - `api/` (`apikey.html`, `apikey-script.js`, `apikey.json`): displays public API keys with copy button. *(An old OpenAI key was removed from `apikey.json` so GitHub Push Protection does not block pushes).*
 - `blog/` (`blog.html`, `blog-script.js`, `blog.json`): displays blog posts.
-- `viewsource/` (`viewsource.html`, `viewsource-script.js`, `viewsource.json`): public code viewer for 22 frontend files.
+- `viewsource/` (`viewsource.html`, `viewsource-script.js`, `viewsource.json`): public code viewer for 23 frontend files.
 
 ---
 
@@ -96,6 +101,8 @@ Built natively on **Cloudflare Pages Functions** with **zero R2 and zero KV** (n
 ---
 
 ## 9. Recent Commit History
+- `8941acb` — `feat: add preloader before click-to-enter, sw.js cache & seamless continuous music via soft SPA routing`
+- `74cc44b` — `docs: add MEMORY.md for future agents`
 - `332eff1` — `style: add avatar aura halo, profile badges, icon-boxed hub links & music progress`
 - `c68b0a5` — `chore: require only STORY_PASS on /story/login`
 - `5c664f6` — `chore: translate Story UI & API messages to English`
