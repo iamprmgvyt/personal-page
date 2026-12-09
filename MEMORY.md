@@ -6,7 +6,7 @@
 - **GitHub Repo**: `https://github.com/iamprmgvyt/personal-page` (branch `main`).
 - **Hosting**: **Cloudflare Pages** (`prmgvyt` project) auto-deploying from `main`.
 - **Upload Limit**: Cloudflare Pages enforces a **25 MB per-file limit**.
-  - Example: `music/khong-phai.mp4` and `music/last-christmas.mp4` were converted to lightweight 96 kbps audio-only MP3s (`music/khong-phai.mp3` at 1.78 MB and `music/last-christmas.mp3` at 3.19 MB via `imageio_ffmpeg`), and `earlyBoot` starts preloading immediately at parse time into a `Blob` ObjectURL in RAM (2.2s cap so loading always finishes under 3s).
+  - Example: `music/khong-phai.mp4` and `music/last-christmas.mp4` were converted to lightweight 96 kbps audio-only MP3s (`music/khong-phai.mp3` at 1.78 MB and `music/last-christmas.mp3` at 3.19 MB via `imageio_ffmpeg`); `effects.js` streams audio natively and gates `click to enter...` on `canplay` (`readyState >= 3`, capped at 2.6s) while deferring heavy bot PNG warming until after audio is ready.
 
 ---
 

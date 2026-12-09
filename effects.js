@@ -27,9 +27,6 @@
         '/discordbot/mydiscordbot.html',
         '/discordbot/mydiscordbot-script.js',
         '/discordbot/mydiscordbot.json',
-        '/discordbot/images/AICodeFixer.png',
-        '/discordbot/images/ModiCore.png',
-        '/discordbot/images/aio.png',
         '/projects/myprojects.html',
         '/projects/projects-script.js',
         '/projects/projects.json',
@@ -45,14 +42,20 @@
         '/viewsource/viewsource-script.js'
     ];
 
+    // Heavy images warmed right after audio is ready so they never delay music startup
+    const BACKGROUND_PRELOAD_URLS = [
+        '/discordbot/images/AICodeFixer.png',
+        '/discordbot/images/ModiCore.png',
+        '/discordbot/images/aio.png'
+    ];
+
     const pageInits = Object.create(null);
     const loadedScripts = new Set();
     const preloadedHtml = Object.create(null);
-    const preloadedAudioBlobs = Object.create(null);
     let activeEventKey = 'default';
     let lanyardTimer = null;
 
-    // Start warming browser cache immediately at script parse time (before DOMContentLoaded)
+    // Start warming lightweight pages/JSONs & music manifest immediately at parse time
     const earlyBoot = (() => {
         if (window.location.protocol === 'file:') return null;
         const isRootLanding = window.location.pathname === '/' || window.location.pathname.endsWith('/index.html');
@@ -60,8 +63,7 @@
 
         let completed = 0;
         const listeners = new Set();
-        const extraAssets = [];
-        let total = PRELOAD_URLS.length + 1; // +1 for primary audio track
+        const total = PRELOAD_URLS.length;
 
         const notify = () => {
             const pct = Math.min(100, Math.round((completed / total) * 100));
@@ -71,12 +73,8 @@
         const fetchAsset = async (url) => {
             try {
                 const res = await fetch(url, { cache: 'force-cache' });
-                if (!res.ok) return null;
-                if (url.endsWith('.html') || url === '/') {
+                if (res.ok && (url.endsWith('.html') || url === '/')) {
                     preloadedHtml[url] = await res.text();
-                } else if (/\.(mp3|m4a|ogg|wav|mp4)$/i.test(url)) {
-                    const blob = await res.blob();
-                    preloadedAudioBlobs[url] = URL.createObjectURL(blob);
                 }
                 return res;
             } catch (_) {
@@ -88,35 +86,15 @@
         };
 
         const assetPromises = PRELOAD_URLS.map((u) => fetchAsset(u));
-
-        // Fetch music.json immediately and start preloading track 0 right away in parallel
         const musicPromise = fetch(`/music/music.json?v=${Date.now()}`)
             .then((r) => (r.ok ? r.json() : null))
-            .then((data) => {
-                if (!data || !Array.isArray(data.tracks) || data.tracks.length === 0) {
-                    completed++;
-                    notify();
-                    return data;
-                }
-                const firstSrc = '/' + data.tracks[0].src.replace(/^\/+/, '');
-                const restPromise = fetchAsset(firstSrc);
-                extraAssets.push(restPromise);
-                return { data, firstSrc, restPromise };
-            })
-            .catch(() => {
-                completed++;
-                notify();
-                return null;
-            });
+            .catch(() => null);
 
-        const allDonePromise = Promise.allSettled([
-            ...assetPromises,
-            musicPromise.then((m) => (m && m.restPromise ? m.restPromise : null))
-        ]);
+        const allAssetsDone = Promise.allSettled(assetPromises);
 
         return {
             musicPromise,
-            allDonePromise,
+            allAssetsDone,
             getPct: () => Math.min(100, Math.round((completed / total) * 100)),
             subscribe: (fn) => {
                 listeners.add(fn);
@@ -990,8 +968,7 @@
             const isLocalHost = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
             if (earlyBoot && prefix === '/') {
                 try {
-                    const m = await earlyBoot.musicPromise;
-                    const data = m && m.data ? m.data : m;
+                    const data = await earlyBoot.musicPromise;
                     if (data && Array.isArray(data.tracks)) {
                         data.tracks.forEach((t) => {
                             if (t && t.src) addTrack(t.title, t.src);
@@ -1068,8 +1045,7 @@
             pill.style.display = '';
             currentIndex = (index + playlist.length) % playlist.length;
             const track = playlist[currentIndex];
-            const resolvedSrc = preloadedAudioBlobs[track.src] || track.src;
-            audio.src = resolvedSrc;
+            audio.src = track.src;
             if (titleEl) titleEl.textContent = track.title;
 
             if (seekTime > 0) {
@@ -1126,33 +1102,28 @@
         audio.addEventListener('pause', syncPlayState);
         window.addEventListener('beforeunload', persistNow);
 
-        // Run preloader animation on index.html before revealing "click to enter..."
+        // Run preloader animation on index.html and wait until audio canplay before revealing "click to enter..."
         if (enterScreen) {
             let assetsReady = false;
             const loaderEl = document.getElementById('enter-loader');
             const enterTextEl = document.getElementById('enter-text');
 
+            // Start native streaming buffer on <audio> immediately
+            loadTrack(currentIndex, false, 0);
+            audio.preload = 'auto';
+            audio.load();
+
             if (loaderEl && enterTextEl) {
-                await runPreloader(playlist[currentIndex]?.src);
-                loadTrack(currentIndex, false, 0);
-                audio.load();
+                await runPreloader(audio);
                 loaderEl.classList.add('done');
                 enterTextEl.hidden = false;
                 enterTextEl.classList.remove('waiting');
                 enterTextEl.classList.add('ready');
                 assetsReady = true;
 
-                // Silently warm remaining tracks in background after entry screen is ready
-                playlist.slice(1).forEach((t) => {
-                    if (!preloadedAudioBlobs[t.src]) {
-                        fetch(t.src, { cache: 'force-cache' })
-                            .then((r) => (r.ok ? r.blob() : null))
-                            .then((b) => { if (b) preloadedAudioBlobs[t.src] = URL.createObjectURL(b); })
-                            .catch(() => {});
-                    }
-                });
+                // Warm heavier images and secondary tracks silently in background
+                warmSecondaryAssets(playlist.slice(1));
             } else {
-                loadTrack(currentIndex, false, 0);
                 if (enterTextEl) {
                     enterTextEl.hidden = false;
                     enterTextEl.classList.remove('waiting');
@@ -1205,7 +1176,44 @@
         }
     }
 
-    async function runPreloader(primaryAudioSrc) {
+    function waitForAudioCanPlay(audio, maxWaitMs = 2600) {
+        if (!audio || !audio.src) return Promise.resolve();
+        // readyState >= 3 (HAVE_FUTURE_DATA) means audio can start immediately with 0ms delay
+        if (audio.readyState >= 3) return Promise.resolve();
+
+        return new Promise((resolve) => {
+            let done = false;
+            const finish = () => {
+                if (done) return;
+                done = true;
+                audio.removeEventListener('canplay', finish);
+                audio.removeEventListener('canplaythrough', finish);
+                audio.removeEventListener('error', finish);
+                resolve();
+            };
+
+            audio.addEventListener('canplay', finish, { once: true });
+            audio.addEventListener('canplaythrough', finish, { once: true });
+            audio.addEventListener('error', finish, { once: true });
+            setTimeout(finish, maxWaitMs);
+        });
+    }
+
+    function warmSecondaryAssets(extraTracks) {
+        if (window.location.protocol === 'file:') return;
+        BACKGROUND_PRELOAD_URLS.forEach((url) => {
+            fetch(url, { cache: 'force-cache', priority: 'low' }).catch(() => {});
+        });
+        if (Array.isArray(extraTracks)) {
+            extraTracks.forEach((t) => {
+                if (t && t.src) {
+                    fetch(t.src, { cache: 'force-cache', priority: 'low' }).catch(() => {});
+                }
+            });
+        }
+    }
+
+    async function runPreloader(audio) {
         const barFill = document.getElementById('loader-bar-fill');
         const statusEl = document.getElementById('loader-status');
 
@@ -1215,53 +1223,53 @@
             return;
         }
 
-        if (earlyBoot) {
-            const unsub = earlyBoot.subscribe((pct) => {
-                if (barFill) barFill.style.width = `${pct}%`;
-                if (statusEl) statusEl.textContent = `Loading resources... ${pct}%`;
-            });
+        let assetsPct = earlyBoot ? earlyBoot.getPct() : 0;
+        let audioReady = Boolean(audio && audio.readyState >= 3);
 
-            // Hard cap at 2.2s so loading always completes well under 3s while background fetches finish silently
-            await Promise.race([
-                earlyBoot.allDonePromise,
-                new Promise((resolve) => setTimeout(resolve, 2200))
-            ]);
-            unsub();
-        } else {
-            const targets = [...PRELOAD_URLS];
-            if (primaryAudioSrc) targets.push(primaryAudioSrc);
+        const renderProgress = () => {
+            // 70% weight for lightweight pages/scripts, 30% weight for audio canplay readiness
+            const pct = Math.min(100, Math.round(assetsPct * 0.7 + (audioReady ? 30 : 10)));
+            if (barFill) barFill.style.width = `${pct}%`;
+            if (statusEl) statusEl.textContent = `Loading resources... ${pct}%`;
+        };
 
-            let completed = 0;
-            const total = targets.length;
-            const preloadTasks = targets.map(async (url) => {
-                try {
-                    const res = await fetch(url, { cache: 'force-cache' });
-                    if (!res.ok) return;
-                    if (url.endsWith('.html') || url === '/') {
-                        preloadedHtml[url] = await res.text();
-                    } else if (/\.(mp3|m4a|ogg|wav|mp4)$/i.test(url)) {
-                        const blob = await res.blob();
-                        preloadedAudioBlobs[url] = URL.createObjectURL(blob);
-                    }
-                } catch (_) {
-                    // ignore
-                } finally {
-                    completed++;
-                    const pct = Math.min(100, Math.round((completed / total) * 100));
-                    if (barFill) barFill.style.width = `${pct}%`;
-                    if (statusEl) statusEl.textContent = `Loading resources... ${pct}%`;
-                }
-            });
+        renderProgress();
 
-            await Promise.race([
-                Promise.allSettled(preloadTasks),
-                new Promise((resolve) => setTimeout(resolve, 2200))
-            ]);
-        }
+        const unsub = earlyBoot
+            ? earlyBoot.subscribe((p) => {
+                assetsPct = p;
+                renderProgress();
+            })
+            : () => {};
 
+        const assetsWait = earlyBoot
+            ? earlyBoot.allAssetsDone
+            : Promise.allSettled(
+                PRELOAD_URLS.map((url) =>
+                    fetch(url, { cache: 'force-cache' })
+                        .then(async (res) => {
+                            if (res.ok && (url.endsWith('.html') || url === '/')) {
+                                preloadedHtml[url] = await res.text();
+                            }
+                        })
+                        .catch(() => {})
+                )
+            );
+
+        const audioWait = waitForAudioCanPlay(audio, 2500).then(() => {
+            audioReady = true;
+            renderProgress();
+        });
+
+        await Promise.race([
+            Promise.all([assetsWait, audioWait]),
+            new Promise((resolve) => setTimeout(resolve, 2600))
+        ]);
+
+        unsub();
         if (barFill) barFill.style.width = '100%';
         if (statusEl) statusEl.textContent = 'Ready 100%';
-        await new Promise((resolve) => setTimeout(resolve, 160));
+        await new Promise((resolve) => setTimeout(resolve, 140));
     }
 
     function initCursorGlow() {
