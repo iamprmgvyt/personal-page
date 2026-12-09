@@ -41,7 +41,7 @@ All pages share a unified **Dark Glassmorphism** aesthetic:
 - **Continuous Music & Soft SPA Navigation (`#music-pill`, `effects.js`, `sw.js`)**:
   - **Soft SPA Router (`navigateSoft`)**: Intercepts internal navigation across Hub and all public sub-pages (`/discordbot/`, `/projects/`, `/api/`, `/blog/`, `/story/`, `/viewsource/`) and swaps `.profile-card` + runs `__registerPageInit` hooks without unmounting `<audio id="bg-music">` or `#music-pill`, so audio continues playing seamlessly at the exact timestamp across page switches.
   - **`sessionStorage` Sync (`prmgvyt_music_state`)**: Continuously saves `{ index, currentTime, playing, volume }` so direct sub-page visits or reloads resume at the saved timestamp.
-  - **Service Worker (`sw.js`)**: Pre-caches static assets for instant transitions, uses Network-First for `.json`, and bypasses `/api/*`, `/story/login*`, `/story/admin*`.
+  - **Service Worker (`sw.js`)**: Uses `CACHE_NAME = 'prmgvyt-assets-v2'`. Pre-caches static assets for instant transitions, uses Network-First for `.json`, bypasses `/api/*`, `/story/login*`, `/story/admin*`, `/story/images/*`, and rejects caching Cloudflare Pages `text/html` SPA fallbacks under non-HTML paths.
   - Play/Pause, animated equalizer bars, track switcher, volume slider, and `#music-progress-fill` progress hairline.
   - **No hardcoded playlist in JS**: `discoverPlaylist()` in `effects.js` loads `music/music.json?v=${Date.now()}` and also scans `music/` directory listings if exposed by the server.
   - Current tracks in `music/`: `khong-phai.mp3` (1.78 MB) and `last-christmas.mp3` (3.19 MB).
@@ -77,7 +77,7 @@ All JSON fetches include `?v=${Date.now()}` cache-busting:
 
 ## 7. Gaming Story System (`story/`, `functions/`)
 Built natively on **Cloudflare Pages Functions** with **zero R2 and zero KV** (no credit card required):
-- **Storage**: `functions/api/story/upload.js` and `delete.js` commit uploaded images to `story/images/` and update `story/stories.json` via the **GitHub Contents API**, which triggers Cloudflare Pages to auto-deploy.
+- **Storage**: `functions/api/story/upload.js` and `delete.js` commit uploaded images to `story/images/` and update `story/stories.json` via the **GitHub Contents API**, which triggers Cloudflare Pages to auto-deploy. `functions/story/images/[file].js` serves deployed static images via `env.ASSETS` and falls back to live GitHub raw contents so newly uploaded screenshots appear immediately before Pages finishes building.
 - **Public Gallery (`/story`, `story/index.html`, `story/story-script.js`)**:
   - Accessible worldwide. Fetches `/api/story/list` (live GitHub `stories.json`) with fallback to static `stories.json`. Supports fullscreen lightbox preview.
 - **Geo-Blocked Admin (`/story/login/`, `/story/admin/`, `functions/story/_middleware.js`)**:

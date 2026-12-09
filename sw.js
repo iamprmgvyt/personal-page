@@ -1,4 +1,4 @@
-const CACHE_NAME = 'prmgvyt-assets-v1';
+const CACHE_NAME = 'prmgvyt-assets-v2';
 
 const PRECACHE_ASSETS = [
     '/',
@@ -32,6 +32,17 @@ const PRECACHE_ASSETS = [
     '/viewsource/viewsource-script.js'
 ];
 
+function isValidResponseForPath(pathname, res) {
+    if (!res || !res.ok || res.status !== 200) return false;
+    const ct = (res.headers.get('content-type') || '').toLowerCase();
+    const isHtmlRoute = pathname === '/' || pathname.endsWith('.html') || !pathname.split('/').pop().includes('.');
+    // Never cache Cloudflare SPA HTML fallback under non-HTML assets (like .jpg, .png, .js, .css, .mp3)
+    if (!isHtmlRoute && ct.includes('text/html')) {
+        return false;
+    }
+    return true;
+}
+
 self.addEventListener('install', (event) => {
     self.skipWaiting();
     event.waitUntil(
@@ -60,11 +71,12 @@ self.addEventListener('fetch', (event) => {
     const url = new URL(req.url);
     if (url.origin !== self.location.origin) return;
 
-    // Never intercept API endpoints, admin/login routes, or range media requests
+    // Never intercept API endpoints, admin/login routes, uploaded story images, or range media requests
     if (
         url.pathname.startsWith('/api/') ||
         url.pathname.startsWith('/story/login') ||
         url.pathname.startsWith('/story/admin') ||
+        url.pathname.startsWith('/story/images/') ||
         req.headers.has('range')
     ) {
         return;
@@ -75,7 +87,7 @@ self.addEventListener('fetch', (event) => {
         event.respondWith(
             fetch(req)
                 .then((res) => {
-                    if (res.ok) {
+                    if (isValidResponseForPath(url.pathname, res)) {
                         const clone = res.clone();
                         caches.open(CACHE_NAME).then((c) => c.put(url.pathname, clone));
                     }
@@ -91,7 +103,7 @@ self.addEventListener('fetch', (event) => {
         caches.match(url.pathname).then((cached) => {
             const networkFetch = fetch(req)
                 .then((res) => {
-                    if (res.ok && res.status === 200) {
+                    if (isValidResponseForPath(url.pathname, res)) {
                         const clone = res.clone();
                         caches.open(CACHE_NAME).then((c) => c.put(url.pathname, clone));
                     }

@@ -53,6 +53,12 @@
                     img.alt = story.title || 'Gaming screenshot';
                     img.loading = 'lazy';
                     img.className = 'story-thumb';
+                    img.onerror = () => {
+                        if (!img.dataset.retried) {
+                            img.dataset.retried = '1';
+                            img.src = `${story.image}${story.image.includes('?') ? '&' : '?'}v=${Date.now()}`;
+                        }
+                    };
                     imgWrap.appendChild(img);
 
                     if (story.game) {
