@@ -9,6 +9,8 @@ const PRECACHE_ASSETS = [
     '/avatar.png',
     '/buttons.json',
     '/music/music.json',
+    '/music/khong-phai.mp3',
+    '/music/last-christmas.mp3',
     '/discordbot/mydiscordbot.html',
     '/discordbot/mydiscordbot-script.js',
     '/discordbot/mydiscordbot.json',

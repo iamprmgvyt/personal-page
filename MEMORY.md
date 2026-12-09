@@ -6,7 +6,7 @@
 - **GitHub Repo**: `https://github.com/iamprmgvyt/personal-page` (branch `main`).
 - **Hosting**: **Cloudflare Pages** (`prmgvyt` project) auto-deploying from `main`.
 - **Upload Limit**: Cloudflare Pages enforces a **25 MB per-file limit**.
-  - Example: `music/khong-phai.mp4` was originally ~26.5 MB; its video track was stripped (`-vn -c:a copy -movflags +faststart` via `imageio_ffmpeg`) down to **2.40 MB** (`2,516,919 bytes`).
+  - Example: `music/khong-phai.mp4` and `music/last-christmas.mp4` were converted to lightweight audio-only MP3s (`music/khong-phai.mp3` at 2.37 MB and `music/last-christmas.mp3` at 4.25 MB via `imageio_ffmpeg`), and `runPreloader()` preloads the primary track into a `Blob` ObjectURL in RAM so playback starts in 0ms on `click to enter...`.
 
 ---
 
@@ -44,7 +44,7 @@ All pages share a unified **Dark Glassmorphism** aesthetic:
   - **Service Worker (`sw.js`)**: Pre-caches static assets for instant transitions, uses Network-First for `.json`, and bypasses `/api/*`, `/story/login*`, `/story/admin*`.
   - Play/Pause, animated equalizer bars, track switcher, volume slider, and `#music-progress-fill` progress hairline.
   - **No hardcoded playlist in JS**: `discoverPlaylist()` in `effects.js` loads `music/music.json?v=${Date.now()}` and also scans `music/` directory listings if exposed by the server.
-  - Current tracks in `music/`: `khong-phai.mp4` and `last-christmas.mp4`.
+  - Current tracks in `music/`: `khong-phai.mp3` (2.37 MB) and `last-christmas.mp3` (4.25 MB).
 - **Profile Details**:
   - Heading is `prmgvyt` (no wave emoji) with `.profile-badges` (`Developer`, `Vietnam`, `prmgvyt`).
   - Link buttons (`.hub-link`) render from `buttons.json?v=${Date.now()}` with an icon box, label, and sliding arrow.

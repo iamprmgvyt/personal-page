@@ -48,6 +48,7 @@
     const pageInits = Object.create(null);
     const loadedScripts = new Set();
     const preloadedHtml = Object.create(null);
+    const preloadedAudioBlobs = Object.create(null);
     let activeEventKey = 'default';
     let lanyardTimer = null;
 
@@ -975,7 +976,8 @@
             pill.style.display = '';
             currentIndex = (index + playlist.length) % playlist.length;
             const track = playlist[currentIndex];
-            audio.src = track.src;
+            const resolvedSrc = preloadedAudioBlobs[track.src] || track.src;
+            audio.src = resolvedSrc;
             if (titleEl) titleEl.textContent = track.title;
 
             if (seekTime > 0) {
@@ -1002,7 +1004,9 @@
         const initialTime = saved && typeof saved.currentTime === 'number' ? saved.currentTime : 0;
         const shouldResume = Boolean(saved && saved.playing && !enterScreen);
 
-        loadTrack(currentIndex, shouldResume, initialTime);
+        if (!enterScreen) {
+            loadTrack(currentIndex, shouldResume, initialTime);
+        }
 
         // If a direct sub-page load was previously playing and autoplay is blocked until interaction,
         // resume smoothly on first pointer/key interaction.
@@ -1038,11 +1042,14 @@
 
             if (loaderEl && enterTextEl) {
                 await runPreloader(playlist[currentIndex]?.src);
+                loadTrack(currentIndex, false, 0);
+                audio.load();
                 loaderEl.classList.add('done');
                 enterTextEl.classList.remove('waiting');
                 enterTextEl.classList.add('ready');
                 assetsReady = true;
             } else {
+                loadTrack(currentIndex, false, 0);
                 assetsReady = true;
             }
 
@@ -1118,9 +1125,12 @@
         const preloadTasks = targets.map(async (url) => {
             try {
                 const res = await fetch(url, { cache: 'force-cache' });
-                if (res.ok && (url.endsWith('.html') || url === '/')) {
-                    const text = await res.text();
-                    preloadedHtml[url] = text;
+                if (!res.ok) return;
+                if (url.endsWith('.html') || url === '/') {
+                    preloadedHtml[url] = await res.text();
+                } else if (/\.(mp3|m4a|ogg|wav|mp4)$/i.test(url)) {
+                    const blob = await res.blob();
+                    preloadedAudioBlobs[url] = URL.createObjectURL(blob);
                 }
             } catch (_) {
                 // Ignore individual asset failure
@@ -1129,10 +1139,10 @@
             }
         });
 
-        // Safety timeout (max 4s) so slow networks never stall the entry screen
+        // Wait up to 10s so the primary audio finishes buffering into RAM before click-to-enter appears
         await Promise.race([
             Promise.allSettled(preloadTasks),
-            new Promise((resolve) => setTimeout(resolve, 4000))
+            new Promise((resolve) => setTimeout(resolve, 10000))
         ]);
 
         if (barFill) barFill.style.width = '100%';
