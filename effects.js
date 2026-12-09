@@ -1,12 +1,12 @@
 /**
- * Shared visual effects, automatic seasonal themes, interactive JS animations,
- * and Lanyard Discord presence for the prmgvyt ecosystem.
+ * Shared visual effects, preloader, continuous music playback, soft SPA navigation,
+ * automatic seasonal themes, and Lanyard Discord presence for the prmgvyt ecosystem.
  */
 
 (function () {
     const DISCORD_USER_ID = '1262304052361035857';
+    const MUSIC_STATE_KEY = 'prmgvyt_music_state';
 
-    // Lunar New Year (Mùng 1 Tết) dates lookup for automatic Tết theme
     const LUNAR_NEW_YEAR_DATES = [
         '2025-01-29',
         '2026-02-17',
@@ -16,18 +16,81 @@
         '2030-02-03'
     ];
 
+    const PRELOAD_URLS = [
+        '/',
+        '/index.html',
+        '/avatar.png',
+        '/style.css',
+        '/script.js',
+        '/buttons.json',
+        '/music/music.json',
+        '/discordbot/mydiscordbot.html',
+        '/discordbot/mydiscordbot-script.js',
+        '/discordbot/mydiscordbot.json',
+        '/discordbot/images/AICodeFixer.png',
+        '/discordbot/images/ModiCore.png',
+        '/discordbot/images/aio.png',
+        '/projects/myprojects.html',
+        '/projects/projects-script.js',
+        '/projects/projects.json',
+        '/api/apikey.html',
+        '/api/apikey-script.js',
+        '/api/apikey.json',
+        '/blog/blog.html',
+        '/blog/blog-script.js',
+        '/blog/blog.json',
+        '/story/index.html',
+        '/story/story-script.js',
+        '/viewsource/viewsource.html',
+        '/viewsource/viewsource-script.js'
+    ];
+
+    const pageInits = Object.create(null);
+    const loadedScripts = new Set();
+    const preloadedHtml = Object.create(null);
+    let activeEventKey = 'default';
+    let lanyardTimer = null;
+
+    window.__registerPageInit = function (key, fn) {
+        pageInits[key] = fn;
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', fn, { once: true });
+        } else {
+            fn();
+        }
+    };
+
     document.addEventListener('DOMContentLoaded', () => {
+        markInitialScriptsLoaded();
+        registerServiceWorker();
         initVideoFallback();
         initSpotlightAndTilt();
         initClickRipples();
         initPageTransitions();
         initCursorGlow();
-        const activeEvent = detectActiveEvent();
-        applyEventTheme(activeEvent);
-        initParticles(activeEvent);
+
+        activeEventKey = detectActiveEvent();
+        applyEventTheme(activeEventKey);
+        initParticles(activeEventKey);
         initLanyard();
-        initMusicAndEntry();
+        initMusicAndPreloader();
     });
+
+    function markInitialScriptsLoaded() {
+        document.querySelectorAll('script[src]').forEach((s) => {
+            try {
+                const abs = new URL(s.getAttribute('src'), window.location.href).pathname;
+                loadedScripts.add(abs);
+            } catch (_) {
+                // ignore
+            }
+        });
+    }
+
+    function registerServiceWorker() {
+        if (window.location.protocol === 'file:' || !('serviceWorker' in navigator)) return;
+        navigator.serviceWorker.register('/sw.js').catch(() => {});
+    }
 
     /* ===================================================== */
     /* 1. Automatic Seasonal & Event Theme Engine            */
@@ -66,7 +129,7 @@
         const iconWrap = document.querySelector('.block-icon-wrap');
         const footer = document.querySelector('.card-footer');
 
-        if (card && (eventKey === 'christmas' || eventKey === 'tet' || eventKey === 'newyear')) {
+        if (card && !card.querySelector('.event-lights') && (eventKey === 'christmas' || eventKey === 'tet' || eventKey === 'newyear')) {
             const lights = document.createElement('div');
             lights.className = 'event-lights';
             lights.setAttribute('aria-hidden', 'true');
@@ -78,7 +141,7 @@
             card.prepend(lights);
         }
 
-        if (iconWrap) {
+        if (iconWrap && !iconWrap.querySelector('.event-hat, .event-charm')) {
             if (eventKey === 'christmas') iconWrap.insertAdjacentHTML('beforeend', getSantaHatSvg());
             else if (eventKey === 'tet') iconWrap.insertAdjacentHTML('beforeend', getTetLanternSvg());
             else if (eventKey === 'halloween') iconWrap.insertAdjacentHTML('beforeend', getWitchHatSvg());
@@ -86,7 +149,7 @@
             else if (eventKey === 'valentine') iconWrap.insertAdjacentHTML('beforeend', getValentineHeartSvg());
         }
 
-        if (footer) {
+        if (footer && !footer.querySelector('.event-tag')) {
             const labels = {
                 christmas: '🎄 Merry Christmas',
                 tet: '🧧 Chúc Mừng Năm Mới',
@@ -159,11 +222,16 @@
     /* ===================================================== */
 
     function initLanyard() {
-        const statusContainer = document.querySelector('[data-lanyard-status]');
-        const presenceContainer = document.getElementById('discord-presence');
-        if (!statusContainer && !presenceContainer) return;
+        if (lanyardTimer) {
+            clearInterval(lanyardTimer);
+            lanyardTimer = null;
+        }
 
         const fetchPresence = () => {
+            const statusContainer = document.querySelector('[data-lanyard-status]');
+            const presenceContainer = document.getElementById('discord-presence');
+            if (!statusContainer && !presenceContainer) return;
+
             fetch(`https://api.lanyard.rest/v1/users/${DISCORD_USER_ID}`)
                 .then((res) => {
                     if (!res.ok) throw new Error('Lanyard request failed');
@@ -184,7 +252,7 @@
         };
 
         fetchPresence();
-        setInterval(fetchPresence, 20000);
+        lanyardTimer = setInterval(fetchPresence, 20000);
     }
 
     function renderLanyardStatus(data, statusContainer, presenceContainer) {
@@ -206,9 +274,10 @@
         if (!presenceContainer) return;
 
         const user = data.discord_user || {};
+        const avatarFallback = window.location.protocol === 'file:' ? 'avatar.png' : '/avatar.png';
         const avatarUrl = user.avatar
             ? `https://cdn.discordapp.com/avatars/${user.id}/${user.avatar}.png?size=128`
-            : 'avatar.png';
+            : avatarFallback;
 
         if (data.listening_to_spotify && data.spotify) {
             const sp = data.spotify;
@@ -218,7 +287,8 @@
                 label: '<i class="fa-brands fa-spotify"></i> Listening to Spotify',
                 labelClass: 'spotify',
                 title: sp.song,
-                sub: `by ${sp.artist}`
+                sub: `by ${sp.artist}`,
+                fallback: avatarFallback
             });
             presenceContainer.hidden = false;
             return;
@@ -240,7 +310,8 @@
                 label: '<i class="fa-solid fa-gamepad"></i> Playing',
                 labelClass: '',
                 title: game.name,
-                sub: game.details || game.state || 'Active on Discord'
+                sub: game.details || game.state || 'Active on Discord',
+                fallback: avatarFallback
             });
             presenceContainer.hidden = false;
             return;
@@ -258,16 +329,17 @@
             label: '<i class="fa-brands fa-discord"></i> Discord Presence',
             labelClass: '',
             title: displayName,
-            sub: customText
+            sub: customText,
+            fallback: avatarFallback
         });
         presenceContainer.hidden = false;
     }
 
-    function buildPresenceHtml({ art, status, label, labelClass, title, sub }) {
+    function buildPresenceHtml({ art, status, label, labelClass, title, sub, fallback }) {
         return `
             <div class="discord-presence">
                 <div class="presence-art-wrap">
-                    <img class="presence-art" src="${escapeHtml(art)}" alt="Discord activity" onerror="this.src='avatar.png'">
+                    <img class="presence-art" src="${escapeHtml(art)}" alt="Discord activity" onerror="this.src='${escapeHtml(fallback)}'">
                     <span class="presence-badge status-dot ${escapeHtml(status)}"></span>
                 </div>
                 <div class="presence-info">
@@ -288,7 +360,7 @@
     }
 
     /* ===================================================== */
-    /* 3. Interactive Animations (3D Tilt, Ripples, Page FX) */
+    /* 3. Interactive Animations & Soft SPA Router           */
     /* ===================================================== */
 
     function initVideoFallback() {
@@ -309,7 +381,8 @@
 
     function initSpotlightAndTilt() {
         const card = document.querySelector('.profile-card');
-        if (!card) return;
+        if (!card || card.__tiltBound) return;
+        card.__tiltBound = true;
 
         const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         const isTouch = window.matchMedia('(pointer: coarse)').matches;
@@ -345,8 +418,8 @@
             card.style.setProperty('--mouse-y', `${(py * 100).toFixed(1)}%`);
 
             if (!reduceMotion && !isTouch) {
-                targetRy = (px - 0.5) * 6;   // max +/- 3 deg
-                targetRx = (0.5 - py) * 5;   // max +/- 2.5 deg
+                targetRy = (px - 0.5) * 6;
+                targetRx = (0.5 - py) * 5;
                 if (!rafId) rafId = requestAnimationFrame(animateTilt);
             }
         });
@@ -379,6 +452,18 @@
         });
     }
 
+    function isSoftNavEligible(targetUrl) {
+        if (window.location.protocol === 'file:') return false;
+        if (targetUrl.origin !== window.location.origin) return false;
+
+        const path = targetUrl.pathname;
+        // Never soft-navigate protected Edge-authenticated routes
+        if (path.startsWith('/story/login') || path.startsWith('/story/admin') || path.startsWith('/api/')) {
+            return false;
+        }
+        return true;
+    }
+
     function initPageTransitions() {
         document.addEventListener('click', (e) => {
             const link = e.target.closest('a[href]');
@@ -389,12 +474,133 @@
             }
             if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
 
+            let targetUrl;
+            try {
+                targetUrl = new URL(href, window.location.href);
+            } catch {
+                return;
+            }
+
+            if (!isSoftNavEligible(targetUrl)) {
+                e.preventDefault();
+                document.body.classList.add('page-leaving');
+                setTimeout(() => {
+                    window.location.href = targetUrl.href;
+                }, 200);
+                return;
+            }
+
             e.preventDefault();
-            document.body.classList.add('page-leaving');
-            setTimeout(() => {
-                window.location.href = href;
-            }, 220);
+            navigateSoft(targetUrl, true);
         });
+
+        window.addEventListener('popstate', () => {
+            const targetUrl = new URL(window.location.href);
+            if (isSoftNavEligible(targetUrl)) {
+                navigateSoft(targetUrl, false);
+            }
+        });
+    }
+
+    async function navigateSoft(targetUrl, pushState) {
+        const card = document.querySelector('.profile-card');
+        if (!card) {
+            window.location.href = targetUrl.href;
+            return;
+        }
+
+        const key = targetUrl.pathname;
+        let html = preloadedHtml[key];
+
+        card.classList.add('soft-leaving');
+
+        try {
+            if (!html) {
+                const res = await fetch(targetUrl.href);
+                if (!res.ok) throw new Error('Failed to fetch page');
+                html = await res.text();
+                preloadedHtml[key] = html;
+            }
+        } catch {
+            window.location.href = targetUrl.href;
+            return;
+        }
+
+        const doc = new DOMParser().parseFromString(html, 'text/html');
+        const nextCard = doc.querySelector('.profile-card');
+        if (!nextCard) {
+            window.location.href = targetUrl.href;
+            return;
+        }
+
+        // Wait briefly for soft exit transition to feel smooth
+        await new Promise((r) => setTimeout(r, 150));
+
+        if (pushState) {
+            window.history.pushState({}, '', targetUrl.href);
+        }
+
+        document.title = doc.title || document.title;
+        document.body.classList.toggle('wide-card', doc.body.classList.contains('wide-card'));
+
+        // Keep/swap story lightbox modal if needed
+        const existingLightbox = document.getElementById('story-lightbox');
+        if (existingLightbox) existingLightbox.remove();
+        const nextLightbox = doc.getElementById('story-lightbox');
+        if (nextLightbox) {
+            document.body.appendChild(nextLightbox);
+        }
+
+        // Swap card content without touching <audio>, #music-pill, <video>, or <canvas>
+        card.innerHTML = nextCard.innerHTML;
+        card.classList.remove('soft-leaving');
+        card.classList.remove('soft-entering');
+        void card.offsetWidth;
+        card.classList.add('soft-entering');
+
+        // Re-apply active seasonal decorations, Lanyard, and page script
+        applyEventTheme(activeEventKey);
+        initLanyard();
+        await runTargetPageScripts(doc, targetUrl);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    async function runTargetPageScripts(doc, targetUrl) {
+        const scriptEls = Array.from(doc.querySelectorAll('script[src]'));
+        for (const el of scriptEls) {
+            const rawSrc = el.getAttribute('src') || '';
+            if (!rawSrc || rawSrc.includes('effects.js')) continue;
+
+            const resolvedUrl = new URL(rawSrc, targetUrl.href);
+            const initKey = inferPageInitKey(resolvedUrl.pathname);
+
+            if (loadedScripts.has(resolvedUrl.pathname) && initKey && typeof pageInits[initKey] === 'function') {
+                pageInits[initKey]();
+                continue;
+            }
+
+            await new Promise((resolve) => {
+                const script = document.createElement('script');
+                script.src = resolvedUrl.href;
+                script.onload = () => {
+                    loadedScripts.add(resolvedUrl.pathname);
+                    resolve();
+                };
+                script.onerror = () => resolve();
+                document.body.appendChild(script);
+            });
+        }
+    }
+
+    function inferPageInitKey(pathname) {
+        if (pathname.endsWith('/script.js')) return 'hub';
+        if (pathname.includes('mydiscordbot-script.js')) return 'discordbot';
+        if (pathname.includes('projects-script.js')) return 'projects';
+        if (pathname.includes('apikey-script.js')) return 'apikey';
+        if (pathname.includes('blog-script.js')) return 'blog';
+        if (pathname.includes('story-script.js')) return 'story';
+        if (pathname.includes('viewsource-script.js')) return 'viewsource';
+        return null;
     }
 
     function initParticles(eventKey) {
@@ -509,7 +715,6 @@
                 const p = particles[i];
                 p.sway += 0.02;
 
-                // Gentle mouse repel interaction
                 const dx = p.x - mouse.x;
                 const dy = p.y - mouse.y;
                 const dist = Math.hypot(dx, dy);
@@ -536,7 +741,6 @@
                 ctx.fillStyle = `rgba(${p.color}, ${p.alpha})`;
                 ctx.fill();
 
-                // Connect nearby particles in non-falling cosmic modes
                 if (!isFallingEvent) {
                     for (let j = i + 1; j < particles.length; j++) {
                         const q = particles[j];
@@ -604,22 +808,86 @@
     };
 
     /* ===================================================== */
-    /* 5. guns.lol Click-to-Enter & Background Music Player  */
+    /* 5. Preloader + Continuous Music Across All Pages      */
     /* ===================================================== */
 
-    async function initMusicAndEntry() {
+    function ensureMusicUi() {
+        let pill = document.getElementById('music-pill');
+        let audio = document.getElementById('bg-music');
+
+        if (!pill) {
+            pill = document.createElement('div');
+            pill.id = 'music-pill';
+            pill.className = 'music-pill';
+            pill.setAttribute('aria-label', 'Background music player');
+            pill.innerHTML = `
+                <button id="music-toggle" class="music-btn" type="button" aria-label="Play or pause music">
+                    <i class="fa-solid fa-play"></i>
+                </button>
+                <div class="music-meta">
+                    <div class="music-eq" aria-hidden="true"><span></span><span></span><span></span></div>
+                    <span id="music-title" class="music-title">Loading...</span>
+                </div>
+                <button id="music-next" class="music-btn" type="button" title="Switch track" aria-label="Next track">
+                    <i class="fa-solid fa-forward-step"></i>
+                </button>
+                <input id="music-volume" class="music-volume" type="range" min="0" max="1" step="0.05" value="0.45" aria-label="Volume">
+                <div class="music-progress" aria-hidden="true">
+                    <div id="music-progress-fill" class="music-progress-fill"></div>
+                </div>
+            `;
+            document.body.appendChild(pill);
+        }
+
+        if (!audio) {
+            audio = document.createElement('audio');
+            audio.id = 'bg-music';
+            audio.preload = 'auto';
+            audio.loop = true;
+            document.body.appendChild(audio);
+        }
+
+        return { pill, audio };
+    }
+
+    function readSavedMusicState() {
+        try {
+            const raw = sessionStorage.getItem(MUSIC_STATE_KEY);
+            return raw ? JSON.parse(raw) : null;
+        } catch {
+            return null;
+        }
+    }
+
+    function saveMusicState(state) {
+        try {
+            sessionStorage.setItem(MUSIC_STATE_KEY, JSON.stringify(state));
+        } catch {
+            // ignore
+        }
+    }
+
+    async function initMusicAndPreloader() {
+        // Skip music player on protected login/admin pages
+        const p = window.location.pathname;
+        if (p.startsWith('/story/login') || p.startsWith('/story/admin')) {
+            return;
+        }
+
+        const { pill, audio } = ensureMusicUi();
         const enterScreen = document.getElementById('enter-screen');
-        const audio = document.getElementById('bg-music');
-        const pill = document.getElementById('music-pill');
         const toggleBtn = document.getElementById('music-toggle');
         const nextBtn = document.getElementById('music-next');
         const titleEl = document.getElementById('music-title');
         const volumeEl = document.getElementById('music-volume');
+        const progressFill = document.getElementById('music-progress-fill');
 
-        if (!audio || !pill) return;
+        const isFileProtocol = window.location.protocol === 'file:';
+        const rootPrefix = isFileProtocol ? '' : '/';
 
-        let playlist = await discoverPlaylist();
-        let currentIndex = 0;
+        let playlist = await discoverPlaylist(rootPrefix);
+        let saved = readSavedMusicState();
+        let currentIndex = saved && Number.isInteger(saved.index) ? saved.index : 0;
 
         function formatTrackTitle(filename) {
             return decodeURIComponent(filename)
@@ -628,23 +896,24 @@
                 .trim();
         }
 
-        async function discoverPlaylist() {
+        async function discoverPlaylist(prefix) {
             const tracks = [];
             const seen = new Set();
 
             const addTrack = (title, src) => {
-                const normalized = src.startsWith('music/') ? src : `music/${src.replace(/^\/+/, '')}`;
-                if (seen.has(normalized)) return;
-                seen.add(normalized);
+                const clean = src.replace(/^\/+/, '');
+                const path = clean.startsWith('music/') ? clean : `music/${clean}`;
+                const fullSrc = `${prefix}${path}`;
+                if (seen.has(fullSrc)) return;
+                seen.add(fullSrc);
                 tracks.push({
-                    title: title || formatTrackTitle(normalized.split('/').pop()),
-                    src: normalized
+                    title: title || formatTrackTitle(path.split('/').pop()),
+                    src: fullSrc
                 });
             };
 
-            // 1. Load from music/music.json (cache-busted)
             try {
-                const res = await fetch(`music/music.json?v=${Date.now()}`);
+                const res = await fetch(`${prefix}music/music.json?v=${Date.now()}`);
                 if (res.ok) {
                     const data = await res.json();
                     if (Array.isArray(data.tracks)) {
@@ -654,17 +923,15 @@
                     }
                 }
             } catch (_) {
-                // Ignore if music.json is absent
+                // ignore
             }
 
-            // 2. Auto-discover any extra sound files if server exposes directory index
             try {
-                const dirRes = await fetch('music/');
+                const dirRes = await fetch(`${prefix}music/`);
                 if (dirRes.ok) {
                     const html = await dirRes.text();
                     const doc = new DOMParser().parseFromString(html, 'text/html');
-                    const links = doc.querySelectorAll('a[href]');
-                    links.forEach((a) => {
+                    doc.querySelectorAll('a[href]').forEach((a) => {
                         const href = a.getAttribute('href') || '';
                         if (/\.(mp3|mp4|wav|ogg|m4a|aac|flac|webm)$/i.test(href)) {
                             const file = href.split('/').pop();
@@ -673,26 +940,19 @@
                     });
                 }
             } catch (_) {
-                // Static hosts without directory listing will use music.json
+                // ignore
             }
 
             return tracks;
         }
 
-        function loadTrack(index, autoPlay = false) {
-            if (playlist.length === 0) {
-                if (titleEl) titleEl.textContent = 'No sound';
-                pill.style.display = 'none';
-                return;
-            }
-            pill.style.display = '';
-            currentIndex = (index + playlist.length) % playlist.length;
-            const track = playlist[currentIndex];
-            audio.src = track.src;
-            if (titleEl) titleEl.textContent = track.title;
-            if (autoPlay) {
-                audio.play().then(syncPlayState).catch(() => syncPlayState());
-            }
+        function persistNow() {
+            saveMusicState({
+                index: currentIndex,
+                currentTime: Number.isFinite(audio.currentTime) ? audio.currentTime : 0,
+                playing: !audio.paused && !audio.ended,
+                volume: audio.volume
+            });
         }
 
         function syncPlayState() {
@@ -703,24 +963,91 @@
                     ? '<i class="fa-solid fa-pause"></i>'
                     : '<i class="fa-solid fa-play"></i>';
             }
+            persistNow();
         }
 
-        audio.volume = volumeEl ? parseFloat(volumeEl.value) : 0.45;
-        loadTrack(0, false);
+        function loadTrack(index, autoPlay = false, seekTime = 0) {
+            if (playlist.length === 0) {
+                if (titleEl) titleEl.textContent = 'No sound';
+                pill.style.display = 'none';
+                return;
+            }
+            pill.style.display = '';
+            currentIndex = (index + playlist.length) % playlist.length;
+            const track = playlist[currentIndex];
+            audio.src = track.src;
+            if (titleEl) titleEl.textContent = track.title;
 
-        const progressFill = document.getElementById('music-progress-fill');
+            if (seekTime > 0) {
+                const applySeek = () => {
+                    if (Number.isFinite(audio.duration) && seekTime < audio.duration) {
+                        audio.currentTime = seekTime;
+                    }
+                };
+                if (audio.readyState >= 1) applySeek();
+                else audio.addEventListener('loadedmetadata', applySeek, { once: true });
+            }
+
+            if (autoPlay) {
+                audio.play().then(syncPlayState).catch(() => syncPlayState());
+            }
+        }
+
+        const initialVolume = saved && typeof saved.volume === 'number'
+            ? saved.volume
+            : (volumeEl ? parseFloat(volumeEl.value) : 0.45);
+        audio.volume = initialVolume;
+        if (volumeEl) volumeEl.value = String(initialVolume);
+
+        const initialTime = saved && typeof saved.currentTime === 'number' ? saved.currentTime : 0;
+        const shouldResume = Boolean(saved && saved.playing && !enterScreen);
+
+        loadTrack(currentIndex, shouldResume, initialTime);
+
+        // If a direct sub-page load was previously playing and autoplay is blocked until interaction,
+        // resume smoothly on first pointer/key interaction.
+        if (shouldResume) {
+            const resumeOnce = () => {
+                if (audio.paused) {
+                    audio.play().then(syncPlayState).catch(() => {});
+                }
+                document.removeEventListener('pointerdown', resumeOnce);
+                document.removeEventListener('keydown', resumeOnce);
+            };
+            document.addEventListener('pointerdown', resumeOnce, { once: true });
+            document.addEventListener('keydown', resumeOnce, { once: true });
+        }
+
         audio.addEventListener('timeupdate', () => {
-            if (!progressFill || !audio.duration) return;
-            const pct = Math.min(100, (audio.currentTime / audio.duration) * 100);
-            progressFill.style.width = `${pct.toFixed(1)}%`;
+            if (progressFill && audio.duration) {
+                const pct = Math.min(100, (audio.currentTime / audio.duration) * 100);
+                progressFill.style.width = `${pct.toFixed(1)}%`;
+            }
+            persistNow();
         });
 
         audio.addEventListener('play', syncPlayState);
         audio.addEventListener('pause', syncPlayState);
+        window.addEventListener('beforeunload', persistNow);
 
+        // Run preloader animation on index.html before revealing "click to enter..."
         if (enterScreen) {
+            let assetsReady = false;
+            const loaderEl = document.getElementById('enter-loader');
+            const enterTextEl = document.getElementById('enter-text');
+
+            if (loaderEl && enterTextEl) {
+                await runPreloader(playlist[currentIndex]?.src);
+                loaderEl.classList.add('done');
+                enterTextEl.classList.remove('waiting');
+                enterTextEl.classList.add('ready');
+                assetsReady = true;
+            } else {
+                assetsReady = true;
+            }
+
             const enterSite = () => {
-                if (enterScreen.classList.contains('hidden')) return;
+                if (!assetsReady || enterScreen.classList.contains('hidden')) return;
                 enterScreen.classList.add('hidden');
                 if (playlist.length > 0) {
                     audio.play().then(syncPlayState).catch(() => syncPlayState());
@@ -751,15 +1078,66 @@
         if (nextBtn) {
             nextBtn.addEventListener('click', () => {
                 if (playlist.length === 0) return;
-                loadTrack(currentIndex + 1, true);
+                loadTrack(currentIndex + 1, true, 0);
             });
         }
 
         if (volumeEl) {
             volumeEl.addEventListener('input', () => {
                 audio.volume = parseFloat(volumeEl.value);
+                persistNow();
             });
         }
+    }
+
+    async function runPreloader(primaryAudioSrc) {
+        const barFill = document.getElementById('loader-bar-fill');
+        const statusEl = document.getElementById('loader-status');
+
+        if (window.location.protocol === 'file:') {
+            if (barFill) barFill.style.width = '100%';
+            if (statusEl) statusEl.textContent = 'Ready 100%';
+            return;
+        }
+
+        const targets = [...PRELOAD_URLS];
+        if (primaryAudioSrc) {
+            targets.push(primaryAudioSrc);
+        }
+
+        let completed = 0;
+        const total = targets.length;
+
+        const updateProgress = () => {
+            completed++;
+            const pct = Math.min(100, Math.round((completed / total) * 100));
+            if (barFill) barFill.style.width = `${pct}%`;
+            if (statusEl) statusEl.textContent = `Loading resources... ${pct}%`;
+        };
+
+        const preloadTasks = targets.map(async (url) => {
+            try {
+                const res = await fetch(url, { cache: 'force-cache' });
+                if (res.ok && (url.endsWith('.html') || url === '/')) {
+                    const text = await res.text();
+                    preloadedHtml[url] = text;
+                }
+            } catch (_) {
+                // Ignore individual asset failure
+            } finally {
+                updateProgress();
+            }
+        });
+
+        // Safety timeout (max 4s) so slow networks never stall the entry screen
+        await Promise.race([
+            Promise.allSettled(preloadTasks),
+            new Promise((resolve) => setTimeout(resolve, 4000))
+        ]);
+
+        if (barFill) barFill.style.width = '100%';
+        if (statusEl) statusEl.textContent = 'Ready 100%';
+        await new Promise((resolve) => setTimeout(resolve, 260));
     }
 
     function initCursorGlow() {

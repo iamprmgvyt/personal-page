@@ -16,9 +16,18 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 </head>
 <body>
-    <!-- guns.lol Click to Enter Screen -->
+    <!-- guns.lol Preloader + Click to Enter Screen -->
     <div id="enter-screen" class="enter-screen" role="button" tabindex="0" aria-label="Click to enter">
-        <div class="enter-text">click to enter...</div>
+        <div id="enter-loader" class="enter-loader">
+            <div class="loader-spinner">
+                <img src="avatar.png" alt="Loading...">
+            </div>
+            <div class="loader-bar-track">
+                <div id="loader-bar-fill" class="loader-bar-fill"></div>
+            </div>
+            <div id="loader-status" class="loader-status">Loading resources... 0%</div>
+        </div>
+        <div id="enter-text" class="enter-text waiting">click to enter...</div>
     </div>
 
     <!-- Floating Music Player Pill -->
