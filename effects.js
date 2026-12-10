@@ -326,6 +326,13 @@
 
         if (!presenceContainer) return;
 
+        // Hide the full Discord Presence card when offline; top-left status dot already indicates Offline
+        if (status === 'offline') {
+            presenceContainer.innerHTML = '';
+            presenceContainer.hidden = true;
+            return;
+        }
+
         const user = data.discord_user || {};
         const avatarFallback = window.location.protocol === 'file:' ? 'avatar.png' : '/avatar.png';
         const avatarUrl = user.avatar

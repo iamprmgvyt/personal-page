@@ -16,6 +16,11 @@
             "icon": "fa-brands fa-discord"
         },
         {
+            "name": "Facebook",
+            "url": "https://www.facebook.com/giabaonguyen2001",
+            "icon": "fa-brands fa-facebook"
+        },
+        {
             "name": "Gaming Story",
             "url": "story/index.html",
             "icon": "fa-solid fa-gamepad"

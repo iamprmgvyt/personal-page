@@ -13,8 +13,8 @@
 ## 2. Unified Design System (`style.css`, `effects.js`)
 All pages share a unified **Dark Glassmorphism** aesthetic:
 - **Background**:
-  - Fullscreen `<video class="bg-video" autoplay muted loop playsinline>` pointing to `bg-minecraft.mp4` (`../bg-minecraft.mp4` or `../../bg-minecraft.mp4` on nested pages).
-  - If `bg-minecraft.mp4` is missing, `initVideoFallback()` in `effects.js` hides the `<video>` element cleanly so the animated dark mesh gradient, `.bg-orb` glows, and interactive `<canvas id="bg-particles">` render seamlessly underneath the `rgba(0, 0, 0, 0.6)` `.bg-overlay`.
+  - Fullscreen `<video class="bg-video" autoplay muted loop playsinline>` pointing to `bg-minecraft.mp4` (`../bg-minecraft.mp4` or `../../bg-minecraft.mp4` on nested pages). `bg-minecraft.mp4` is a 4.91 MB 720p muted H.264 `+faststart` loop of Public Domain Glacier Bay Night Sky with Aurora Borealis & Moon (sourced from Wikimedia Commons).
+  - If the video fails to load, `initVideoFallback()` in `effects.js` hides the `<video>` element cleanly so the animated dark mesh gradient, `.bg-orb` glows, and interactive `<canvas id="bg-particles">` render seamlessly underneath the `rgba(0, 0, 0, 0.6)` `.bg-overlay`.
 - **Main Card (`.profile-card`)**:
   - `max-width: 450px` (`680px` when `body.wide-card` is set on `viewsource` and `story`), `background: rgba(26, 26, 26, 0.7)`, `backdrop-filter: blur(20px)`, `border-radius: 32px`, `border: 1px solid rgba(255, 255, 255, 0.08)`.
   - Rotating conic aura behind square `.block-icon` (`border-radius: 22px`, `avatar.png`).
@@ -53,7 +53,8 @@ All pages share a unified **Dark Glassmorphism** aesthetic:
 
 ## 4. Lanyard Live Discord Status (`effects.js`)
 - Polls `https://api.lanyard.rest/v1/users/1262304052361035857` every 20 seconds.
-- Updates `[data-lanyard-status]` dot/text (`Online`, `Idle`, `Do Not Disturb`, `Offline`) and `#discord-presence` on `index.html` (prioritizing Spotify → Playing activity → Custom status).
+- Updates `[data-lanyard-status]` dot/text (`Online`, `Idle`, `Do Not Disturb`, `Offline`) on all statuses.
+- `#discord-presence` card on `index.html` is shown when status is `online`, `idle`, or `dnd` (prioritizing Spotify → Playing activity → Custom status), and hidden automatically when `offline` so only the top-left gray Offline dot shows.
 
 ---
 
