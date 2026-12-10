@@ -510,8 +510,8 @@
         if (targetUrl.origin !== window.location.origin) return false;
 
         const path = targetUrl.pathname;
-        // Never soft-navigate protected Edge-authenticated routes
-        if (path.startsWith('/story/login') || path.startsWith('/story/admin') || path.startsWith('/api/')) {
+        // Never soft-navigate protected Edge-authenticated routes or Edge API endpoints
+        if (path.startsWith('/story/login') || path.startsWith('/story/admin') || path.startsWith('/api/story/')) {
             return false;
         }
         return true;

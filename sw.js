@@ -1,4 +1,4 @@
-const CACHE_NAME = 'prmgvyt-assets-v2';
+const CACHE_NAME = 'prmgvyt-assets-v3';
 
 const PRECACHE_ASSETS = [
     '/',
@@ -71,9 +71,9 @@ self.addEventListener('fetch', (event) => {
     const url = new URL(req.url);
     if (url.origin !== self.location.origin) return;
 
-    // Never intercept API endpoints, admin/login routes, uploaded story images, or range media requests
+    // Never intercept backend API endpoints (/api/story/*), admin/login routes, uploaded story images, or range media requests
     if (
-        url.pathname.startsWith('/api/') ||
+        url.pathname.startsWith('/api/story/') ||
         url.pathname.startsWith('/story/login') ||
         url.pathname.startsWith('/story/admin') ||
         url.pathname.startsWith('/story/images/') ||
