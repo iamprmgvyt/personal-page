@@ -16,7 +16,7 @@ All pages share a unified **Dark Glassmorphism** aesthetic:
   - Fullscreen `<video class="bg-video" autoplay muted loop playsinline>` pointing to `bg-minecraft.mp4` (`../bg-minecraft.mp4` or `../../bg-minecraft.mp4` on nested pages). `bg-minecraft.mp4` is a 4.91 MB 720p muted H.264 `+faststart` loop of Public Domain Glacier Bay Night Sky with Aurora Borealis & Moon (sourced from Wikimedia Commons).
   - If the video fails to load, `initVideoFallback()` in `effects.js` hides the `<video>` element cleanly so the animated dark mesh gradient, `.bg-orb` glows, and interactive `<canvas id="bg-particles">` render seamlessly underneath the `rgba(0, 0, 0, 0.6)` `.bg-overlay`.
 - **Main Card (`.profile-card`)**:
-  - `max-width: 450px` (`680px` when `body.wide-card` is set on `viewsource` and `story`), translucent frosted glass `background: rgba(18, 19, 28, 0.44)`, `backdrop-filter: blur(18px) saturate(135%)`, `border-radius: 32px`, `border: 1px solid rgba(255, 255, 255, 0.16)`, softened `.bg-overlay` (`rgba(0, 0, 0, 0.42)`) so the background video shows through cleanly.
+  - `max-width: 450px` (`680px` when `body.wide-card` is set on `viewsource` and `story`), translucent frosted glass `background: rgba(18, 19, 28, 0.44)`, `backdrop-filter: blur(18px) saturate(135%)`, `border-radius: 32px`, `border: 1px solid rgba(255, 255, 255, 0.16)`, softened `.bg-overlay` (`rgba(0, 0, 0, 0.48)`) so the background video shows through cleanly.
   - Rotating conic aura behind square `.block-icon` (`border-radius: 22px`, `avatar.png`).
 - **Typography & Colors**:
   - Google Font **`Quicksand`** (`500`, `600`, `700`) + **FontAwesome `6.5.1`**.
@@ -29,7 +29,7 @@ All pages share a unified **Dark Glassmorphism** aesthetic:
   - `initClickRipples()`: `.ripple-wave` on `.link-button`, `.action-btn`, `.nav-pill`, `.file-button`.
   - `initParticles()`: mouse-reactive canvas particles (constellation lines in default mode; falling snow/petals in seasonal modes).
   - `initPageTransitions()`: smooth exit fade on internal `.html` navigation.
-  - `initCursorGlow()` & `initCustomCursor()`: soft `.cursor-glow` follower plus custom animated PC pointer dot & trailing glass ring (`has-custom-cursor` on `@media (pointer: fine)`).
+  - `initCursorGlow()` & `initCustomCursor()`: soft `.cursor-glow` follower plus 0ms hardware SVG custom cursor on `@media (pointer: fine)` paired with a GPU `translate3d` trailing glass ring.
   - `copyWithFeedback()` & `showToast()`: turns copy buttons green (`#43a047`) with toast notification.
 
 ---

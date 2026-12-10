@@ -466,7 +466,7 @@
             currentRx += (targetRx - currentRx) * 0.12;
             currentRy += (targetRy - currentRy) * 0.12;
 
-            card.style.transform = `rotateX(${currentRx.toFixed(2)}deg) rotateY(${currentRy.toFixed(2)}deg)`;
+            card.style.transform = `perspective(1200px) rotateX(${currentRx.toFixed(2)}deg) rotateY(${currentRy.toFixed(2)}deg)`;
 
             if (Math.abs(targetRx - currentRx) > 0.02 || Math.abs(targetRy - currentRy) > 0.02) {
                 rafId = requestAnimationFrame(animateTilt);
@@ -1311,13 +1311,9 @@
             return;
         }
 
-        const dot = document.createElement('div');
-        dot.className = 'custom-cursor-dot';
         const ring = document.createElement('div');
         ring.className = 'custom-cursor-ring';
         document.body.appendChild(ring);
-        document.body.appendChild(dot);
-        document.body.classList.add('has-custom-cursor');
 
         let mouseX = -100;
         let mouseY = -100;
@@ -1326,42 +1322,37 @@
         let visible = false;
 
         function animateRing() {
-            ringX += (mouseX - ringX) * 0.18;
-            ringY += (mouseY - ringY) * 0.18;
-            ring.style.left = `${ringX.toFixed(1)}px`;
-            ring.style.top = `${ringY.toFixed(1)}px`;
+            ringX += (mouseX - ringX) * 0.34;
+            ringY += (mouseY - ringY) * 0.34;
+            ring.style.transform = `translate3d(${ringX.toFixed(1)}px, ${ringY.toFixed(1)}px, 0)`;
             requestAnimationFrame(animateRing);
         }
         requestAnimationFrame(animateRing);
 
-        window.addEventListener('mousemove', (e) => {
+        window.addEventListener('pointermove', (e) => {
             mouseX = e.clientX;
             mouseY = e.clientY;
-            dot.style.left = `${mouseX}px`;
-            dot.style.top = `${mouseY}px`;
             if (!visible) {
+                ringX = mouseX;
+                ringY = mouseY;
                 visible = true;
-                dot.style.opacity = '1';
                 ring.style.opacity = '1';
             }
 
-            const interactive = e.target.closest('a, button, input, textarea, .discord-badge, .story-card, .enter-screen');
+            const interactive = e.target.closest('a, button, [role="button"], input, textarea, .discord-badge, .story-card, .enter-screen, .upload-dropzone');
             ring.classList.toggle('hovering', Boolean(interactive));
-        });
+        }, { passive: true });
 
-        window.addEventListener('mousedown', () => {
-            dot.classList.add('clicking');
+        window.addEventListener('pointerdown', () => {
             ring.classList.add('clicking');
-        });
+        }, { passive: true });
 
-        window.addEventListener('mouseup', () => {
-            dot.classList.remove('clicking');
+        window.addEventListener('pointerup', () => {
             ring.classList.remove('clicking');
-        });
+        }, { passive: true });
 
         document.addEventListener('mouseleave', () => {
             visible = false;
-            dot.style.opacity = '0';
             ring.style.opacity = '0';
         });
     }
