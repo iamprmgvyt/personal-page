@@ -121,6 +121,7 @@
         initClickRipples();
         initPageTransitions();
         initCursorGlow();
+        initCustomCursor();
 
         activeEventKey = detectActiveEvent();
         applyEventTheme(activeEventKey);
@@ -1294,6 +1295,66 @@
         });
         document.addEventListener('mouseleave', () => {
             glow.style.opacity = '0';
+        });
+    }
+
+    function initCustomCursor() {
+        if (!window.matchMedia('(pointer: fine)').matches || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            return;
+        }
+
+        const dot = document.createElement('div');
+        dot.className = 'custom-cursor-dot';
+        const ring = document.createElement('div');
+        ring.className = 'custom-cursor-ring';
+        document.body.appendChild(ring);
+        document.body.appendChild(dot);
+        document.body.classList.add('has-custom-cursor');
+
+        let mouseX = -100;
+        let mouseY = -100;
+        let ringX = -100;
+        let ringY = -100;
+        let visible = false;
+
+        function animateRing() {
+            ringX += (mouseX - ringX) * 0.18;
+            ringY += (mouseY - ringY) * 0.18;
+            ring.style.left = `${ringX.toFixed(1)}px`;
+            ring.style.top = `${ringY.toFixed(1)}px`;
+            requestAnimationFrame(animateRing);
+        }
+        requestAnimationFrame(animateRing);
+
+        window.addEventListener('mousemove', (e) => {
+            mouseX = e.clientX;
+            mouseY = e.clientY;
+            dot.style.left = `${mouseX}px`;
+            dot.style.top = `${mouseY}px`;
+            if (!visible) {
+                visible = true;
+                dot.style.opacity = '1';
+                ring.style.opacity = '1';
+            }
+
+            const interactive = e.target.closest('a, button, input, textarea, .discord-badge, .story-card, .enter-screen');
+            ring.classList.toggle('hovering', Boolean(interactive));
+        });
+
+        window.addEventListener('mousedown', () => {
+            dot.classList.add('clicking');
+            ring.classList.add('clicking');
+        });
+
+        window.addEventListener('mouseup', () => {
+            dot.classList.remove('clicking');
+            ring.classList.remove('clicking');
+        });
+
+        document.addEventListener('mouseleave', () => {
+            visible = false;
+            dot.style.opacity = '0';
+            ring.style.opacity = '0';
         });
     }
 })();

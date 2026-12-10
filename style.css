@@ -4,11 +4,11 @@
 
 :root {
     --bg-dark: #090a0f;
-    --card-bg: rgba(26, 26, 26, 0.7);
-    --card-border: rgba(255, 255, 255, 0.08);
-    --card-border-hover: rgba(88, 101, 242, 0.45);
-    --subcard-bg: rgba(255, 255, 255, 0.04);
-    --subcard-bg-hover: rgba(255, 255, 255, 0.08);
+    --card-bg: rgba(18, 19, 28, 0.44);
+    --card-border: rgba(255, 255, 255, 0.16);
+    --card-border-hover: rgba(124, 134, 255, 0.55);
+    --subcard-bg: rgba(255, 255, 255, 0.055);
+    --subcard-bg-hover: rgba(255, 255, 255, 0.1);
     --text-primary: #ffffff;
     --text-secondary: #aaaaaa;
     --accent: #5865F2;
@@ -107,7 +107,7 @@ body {
 .bg-overlay {
     position: fixed;
     inset: 0;
-    background: rgba(0, 0, 0, 0.6);
+    background: rgba(0, 0, 0, 0.42);
     z-index: -1;
     pointer-events: none;
 }
@@ -149,13 +149,13 @@ body {
     width: 100%;
     max-width: 450px;
     background: var(--card-bg);
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
+    backdrop-filter: blur(18px) saturate(135%);
+    -webkit-backdrop-filter: blur(18px) saturate(135%);
     border-radius: 32px;
     border: 1px solid var(--card-border);
     box-shadow:
-        0 24px 60px rgba(0, 0, 0, 0.55),
-        inset 0 1px 0 rgba(255, 255, 255, 0.08);
+        0 24px 60px rgba(0, 0, 0, 0.48),
+        inset 0 1px 0 rgba(255, 255, 255, 0.14);
     padding: 68px 28px 28px;
     text-align: center;
     overflow: hidden;
@@ -2022,4 +2022,150 @@ body.theme-christmas .cursor-glow {
 
 .profile-card.soft-entering {
     animation: cardEnter 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+
+/* ===================================================== */
+/* 17. Discord Badges Row & Custom PC Cursor             */
+/* ===================================================== */
+
+.discord-badges-row {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 6px 12px;
+    margin: 4px auto 10px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    backdrop-filter: blur(10px);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+.discord-badge {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 8px;
+    transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), filter 0.25s ease;
+    cursor: pointer;
+}
+
+.discord-badge svg {
+    width: 20px;
+    height: 20px;
+    display: block;
+    filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.35));
+}
+
+.discord-badge:hover {
+    transform: translateY(-3px) scale(1.18);
+    filter: drop-shadow(0 0 10px rgba(139, 149, 255, 0.7));
+}
+
+.discord-badge::after {
+    content: attr(data-tooltip);
+    position: absolute;
+    bottom: calc(100% + 8px);
+    left: 50%;
+    transform: translateX(-50%) translateY(4px);
+    padding: 4px 9px;
+    border-radius: 8px;
+    background: rgba(15, 16, 24, 0.92);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    color: #ffffff;
+    font-size: 0.7rem;
+    font-weight: 600;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    z-index: 30;
+}
+
+.discord-badge:hover::after {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+}
+
+/* Crisp Glass Transparency Enhancements */
+.link-button.hub-link,
+.bot-card,
+.discord-presence,
+.music-pill,
+.nav-pill {
+    border-color: rgba(255, 255, 255, 0.14);
+}
+
+.music-pill {
+    background: rgba(18, 19, 28, 0.5);
+}
+
+/* Custom Animated PC Cursor */
+@media (pointer: fine) {
+    body.has-custom-cursor,
+    body.has-custom-cursor * {
+        cursor: none !important;
+    }
+
+    .custom-cursor-dot {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: #ffffff;
+        box-shadow: 0 0 12px rgba(255, 255, 255, 0.9), 0 0 22px rgba(88, 101, 242, 0.85);
+        pointer-events: none;
+        z-index: 99999;
+        transform: translate(-50%, -50%);
+        opacity: 0;
+        transition: opacity 0.2s ease, transform 0.15s ease, background-color 0.2s ease;
+    }
+
+    .custom-cursor-ring {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        border: 1.5px solid rgba(165, 180, 252, 0.7);
+        background: rgba(88, 101, 242, 0.08);
+        box-shadow: 0 0 16px rgba(88, 101, 242, 0.25);
+        pointer-events: none;
+        z-index: 99998;
+        transform: translate(-50%, -50%);
+        opacity: 0;
+        transition:
+            opacity 0.2s ease,
+            width 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+            height 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+            border-color 0.22s ease,
+            background-color 0.22s ease;
+    }
+
+    .custom-cursor-ring.hovering {
+        width: 44px;
+        height: 44px;
+        border-color: rgba(255, 255, 255, 0.85);
+        background: rgba(88, 101, 242, 0.2);
+    }
+
+    .custom-cursor-ring.clicking {
+        width: 22px;
+        height: 22px;
+        background: rgba(88, 101, 242, 0.35);
+    }
+
+    .custom-cursor-dot.clicking {
+        transform: translate(-50%, -50%) scale(1.4);
+    }
 }
