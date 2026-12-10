@@ -1,4 +1,4 @@
-const CACHE_NAME = 'prmgvyt-assets-v3';
+const CACHE_NAME = 'prmgvyt-assets-v4';
 
 const PRECACHE_ASSETS = [
     '/',
@@ -7,6 +7,14 @@ const PRECACHE_ASSETS = [
     '/effects.js',
     '/script.js',
     '/avatar.png',
+    '/badges/champion.png',
+    '/badges/streaming.svg',
+    '/badges/game-time.svg',
+    '/badges/game-variety.svg',
+    '/badges/account-age.svg',
+    '/badges/hypesquad-brilliance.svg',
+    '/badges/orb.svg',
+    '/badges/quest.png',
     '/buttons.json',
     '/music/music.json',
     '/music/khong-phai.mp3',

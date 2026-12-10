@@ -41,12 +41,12 @@ All pages share a unified **Dark Glassmorphism** aesthetic:
 - **Continuous Music & Soft SPA Navigation (`#music-pill`, `effects.js`, `sw.js`)**:
   - **Soft SPA Router (`navigateSoft`)**: Intercepts internal navigation across Hub and all public sub-pages (`/discordbot/`, `/projects/`, `/api/`, `/blog/`, `/story/`, `/viewsource/`) and swaps `.profile-card` + runs `__registerPageInit` hooks without unmounting `<audio id="bg-music">` or `#music-pill`, so audio continues playing seamlessly at the exact timestamp across page switches.
   - **`sessionStorage` Sync (`prmgvyt_music_state`)**: Continuously saves `{ index, currentTime, playing, volume }` so direct sub-page visits or reloads resume at the saved timestamp.
-  - **Service Worker (`sw.js`)**: Uses `CACHE_NAME = 'prmgvyt-assets-v3'`. Pre-caches static assets for instant transitions (including `/api/apikey*`), uses Network-First for `.json`, bypasses `/api/story/*`, `/story/login*`, `/story/admin*`, `/story/images/*`, and rejects caching Cloudflare Pages `text/html` SPA fallbacks under non-HTML paths.
+  - **Service Worker (`sw.js`)**: Uses `CACHE_NAME = 'prmgvyt-assets-v4'`. Pre-caches static assets for instant transitions (including `/api/apikey*` and `/badges/*`), uses Network-First for `.json`, bypasses `/api/story/*`, `/story/login*`, `/story/admin*`, `/story/images/*`, and rejects caching Cloudflare Pages `text/html` SPA fallbacks under non-HTML paths.
   - Play/Pause, animated equalizer bars, track switcher, volume slider, and `#music-progress-fill` progress hairline.
   - **No hardcoded playlist in JS**: `discoverPlaylist()` in `effects.js` loads `music/music.json?v=${Date.now()}` and also scans `music/` directory listings if exposed by the server.
   - Current tracks in `music/`: `khong-phai.mp3` (1.78 MB) and `last-christmas.mp3` (3.19 MB).
 - **Profile Details**:
-  - Heading is `prmgvyt` (no wave emoji), followed by `.discord-badges-row` (8 Discord-style SVG badges with hover tooltips) and `.profile-badges` (`Developer`, `Vietnam`, `prmgvyt`).
+  - Heading is `prmgvyt` (no wave emoji), followed by `.discord-badges-row` (8 official Discord badge icons in `badges/` with hover tooltips) and `.profile-badges` (`Developer`, `Vietnam`, `prmgvyt`).
   - Link buttons (`.hub-link`) render from `buttons.json?v=${Date.now()}` with an icon box, label, and sliding arrow (includes GitHub, YouTube, Discord, Facebook, Gaming Story, Blog, My Projects, My Discord Bots, API Keys, Source Of Web).
 
 ---

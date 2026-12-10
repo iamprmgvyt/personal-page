@@ -2056,9 +2056,11 @@ body.theme-christmas .cursor-glow {
     cursor: pointer;
 }
 
-.discord-badge svg {
+.discord-badge svg,
+.discord-badge img {
     width: 20px;
     height: 20px;
+    object-fit: contain;
     display: block;
     filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.35));
 }
